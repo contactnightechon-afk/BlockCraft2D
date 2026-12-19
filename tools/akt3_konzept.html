@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Akt III · Musterbogen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:40px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+h3{font:700 16px PixelFont,monospace;margin:10px 0 6px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:920px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0}
+canvas{image-rendering:pixelated;display:block}
+.frames{display:flex;flex-wrap:wrap;gap:8px}
+.fig{background:#3b5a3a;border:2px solid var(--lo);padding:4px}.fig.dark{background:#2b2a30}.fig.basalt{background:#2d2a2c}.fig.sand{background:#b59a63}
+.cap{font:12px PixelFont,monospace;color:var(--mu);margin-top:4px;text-align:center;max-width:150px}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:2px dashed #34353b}
+.vote .btn.g.on{background:#3d6b2a}.vote .btn.c.on{background:#8a3a26}
+.vote input{flex:1;min-width:220px;background:#111215;color:var(--tx);border:2px solid #2c2d33;padding:5px 8px;font:14px system-ui}
+#exp{position:fixed;right:16px;bottom:16px}
+.raw{width:100%;max-width:520px}
+.toc a{color:var(--ac);margin-right:14px;font:14px PixelFont,monospace}
+.paint{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.paint .card{background:#1b1a1d;border:2px solid var(--lo);padding:10px}
+.paint .card p{color:var(--mu);font-size:13px;margin:8px 0 0}
+</style></head><body><main>
+<h1>Akt III <span>„Die Übermalung“</span> · Musterbogen</h1>
+<p class="lead">Neue Sprites für Akt III und den Epilog, alle per GPT im Würfelstil der Story-Figuren erzeugt (5 Blätter, zusammen etwa 30 Cent) und im Browser aufbereitet.
+Es gibt drei Arten: <b>Umgebung</b> (Kultfestung, eine Welt, die sich gegen Brix wendet, das alte Schlachtfeld der Götter), <b>Story-Figuren</b> (der Maler, Cydan der Übermaler, die gemalten Götter, der gemalte Kiro, Jäger und Kinder) und <b>Erinnerungs-Gemälde</b> für die Rückblenden und das Tagebuch.
+Die Gemälde ersetzen auch die bisherigen Text-Erinnerungen aus Prolog, Akt I und Akt II („Eine Hand, die malt“, „Das erste Grün“, „Krieg“, „Am Feuer“).</p>
+<p class="toc"><a href="#s-kult">Kultfestung</a><a href="#s-welt">Welt &amp; Schlachtfeld</a><a href="#s-fig">Figuren</a><a href="#s-bild">Gemälde</a></p>
+<div id="out"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<script>
+'use strict';
+const store=JSON.parse(localStorage.bc_pocket_akt3_v1||'{}');const save=()=>localStorage.bc_pocket_akt3_v1=JSON.stringify(store);
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?'+Date.now()});
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return [c,g]};
+const VOTES=[];
+
+// ------------------------------------------------------------------ Aufbereitung (wie tools/kampf_anim_konzept.html)
+// mode 'scale': fester Faktor k, Unterkante auf foot (Requisiten); 'sheet': Faktor aus der Höhe von Bild 1 für alle (Figuren behalten ihre Größen zueinander)
+function prep(im,o){
+  const W=im.width,H=im.height,[c,g]=cnv(W,H);g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,W,H),p=d.data,bg=[0x2a,0x24,0x20],seen=new Uint8Array(W*H),q=[],cw=W/4;
+  const near=i=>Math.abs(p[i]-bg[0])+Math.abs(p[i+1]-bg[1])+Math.abs(p[i+2]-bg[2])<46;
+  const push=(x,y)=>{const k=y*W+x;if(seen[k]||!near(k*4))return;seen[k]=1;q.push(k)};
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x0=i*cw,y0=j*cw;for(let k=0;k<cw;k++){push(x0+k,y0);push(x0+k,y0+cw-1);push(x0,y0+k);push(x0+cw-1,y0+k)}}
+  while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;p[k*4+3]=0;if(x>0)push(x-1,y);if(x<W-1)push(x+1,y);if(y>0)push(x,y-1);if(y<H-1)push(x,y+1)}
+  g.putImageData(d,0,0);
+  const bbox=n=>{const x0=(n%4)*cw,y0=((n/4)|0)*cw;let a=1e9,b=1e9,e=-1,f=-1;for(let y=4;y<cw-4;y++)for(let x=4;x<cw-4;x++){if(p[((y0+y)*W+x0+x)*4+3]>40){if(x<a)a=x;if(y<b)b=y;if(x>e)e=x;if(y>f)f=y}}return e<0?null:[a,b,e,f]};
+  const BB=[...Array(16)].map((_,n)=>bbox(n)),cell=o.cell,frames=[];
+  const k=o.mode==='scale'?o.k:o.tall/(BB[0][3]-BB[0][1]+1);
+  for(let n=0;n<16;n++){const bb=BB[n],[t,tg]=cnv(cell,cell);frames.push(t);if(!bb)continue;
+    const dx=o.mode==='scale'?cell/2-(bb[0]+bb[2]+1)/2*k:cell/2-cw/2*k,fy=o.foot-(bb[3]+1)*k;tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';
+    tg.drawImage(c,(n%4)*cw,((n/4)|0)*cw,cw,cw,Math.round(dx),Math.round(fy),Math.round(cw*k),Math.round(cw*k));
+    const td=tg.getImageData(0,0,cell,cell);for(let j=3;j<td.data.length;j+=4)td.data[j]=td.data[j]>=110?255:0;tg.putImageData(td,0,0);}
+  return frames;
+}
+// Gemälde: 2×2 Bilder zu je 512², verkleinert auf S (wirkt im Spiel 3-fach vergrößert wie ein gemaltes Pixelbild)
+function paints(im,S){const out=[];for(let n=0;n<4;n++){const [t,tg]=cnv(S,S);tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(im,(n%2)*512,((n/2)|0)*512,512,512,0,0,S,S);out.push(t)}return out}
+function sheetOf(frames,cell,cols){const rows=Math.ceil(frames.length/cols),[c,g]=cnv(cols*cell,rows*cell),bbs=[];
+  frames.forEach((f,i)=>{g.drawImage(f,(i%cols)*cell,((i/cols)|0)*cell);const d=f.getContext('2d').getImageData(0,0,cell,cell).data;let a=1e9,b=1e9,e=-1,h=-1;for(let y=0;y<cell;y++)for(let x=0;x<cell;x++)if(d[(y*cell+x)*4+3]>40){if(x<a)a=x;if(y<b)b=y;if(x>e)e=x;if(y>h)h=y}bbs.push(e<0?[0,0,cell-1,cell-1]:[a,b,e,h])});
+  return {c,m:{cols,rows,cw:cell,ch:cell,meta:bbs}}}
+function vote(id,label){
+  VOTES.push([id,label]);const v=el('div','vote'),st=store[id]||(store[id]={});
+  const b1=el('button','btn g'+(st.v==='ok'?' on':''),'gefällt mir'),b2=el('button','btn c'+(st.v==='no'?' on':''),'eher nicht'),inp=el('input');inp.placeholder='Anmerkung …';inp.value=st.n||'';
+  b1.onclick=()=>{st.v=st.v==='ok'?null:'ok';save();b1.classList.toggle('on',st.v==='ok');b2.classList.remove('on')};
+  b2.onclick=()=>{st.v=st.v==='no'?null:'no';save();b2.classList.toggle('on',st.v==='no');b1.classList.remove('on')};
+  inp.oninput=()=>{st.n=inp.value;save()};v.append(b1,b2,inp);return v;
+}
+function strip(F,names,cell,z,bg,crop){const G2=el('div','frames');F.forEach((f,i)=>{if(!names[i])return;const d=el('div','fig '+(bg||'')),s=crop||cell,[c,g]=cnv(s*z,s*z);g.drawImage(f,(cell-s)/2,cell-s,s,s,0,0,s*z,s*z);d.append(c,el('div','cap',names[i]));G2.append(d)});return G2}
+function rawImg(src){const raw=el('details');raw.append(el('summary',null,'Rohbild von GPT'),Object.assign(new Image(),{src,className:'raw'}));return raw}
+// Bodenkacheln für die kleinen Szenen (schlicht, ohne Rauschen)
+function floor(g,w,h,a,b){g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32)if(((x+y)/32)%2)g.fillRect(x,y,32,32)}
+function scene(w,h,z,bgA,bgB,items){const [c,g]=cnv(w*z,h*z);g.scale(z,z);floor(g,w,h,bgA,bgB);items.sort((a,b)=>(a[5]??a[2])-(b[5]??b[2])).forEach(([f,x,y,s,flip])=>{const sz=f.width*s;g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(f,-sz/2,-sz,sz,sz);g.restore()});return c}
+
+const KULT=['Kultbanner','Tintenkessel','Ritualkreis (Boden)','Maskengestell','Käfig','Thron des Propheten','Gestohlene Farben','Schwarzer Obelisk','Kultzelt','Palisade','Violettes Feuerbecken','Farbpumpe','Gebetsbank','Lesepult','Tintenpfütze (Boden)','Ausgesaugter Herzkristall'];
+const WELT=['Steckbrief-Brett','Vernageltes Dorftor','Übermalte Statue','Übermalter Baum','Schwarzer Pinselstrich (Boden)','Graues Blumenbeet','Geschlossener Marktstand','Staffelei','Riesenrippen','Riesenschädel','Salzkruste (Boden)','Erstarrte Lavawelle','Feuerspeer (Bruchstück)','Dreizack (Bruchstück)','Salzpfütze (Boden)','Glutspalte (Boden)'];
+const FIG=['Der Maler','Der Maler (weint)','Cydan, Übermaler','Cydan (zwei Gesichter)','Gemalter Feuergott','… erkennt ihn nicht','Gemalter Wassergott','… wendet sich ab','Gemalter Kiro','… wird weggewischt','Kultist (Angst)','Kultist (flieht)','Kind ruft „Farbdieb“','Kind wirft','Grauer Jäger','Grauer Jäger (rennt)'];
+const BILD=[['Eine Hand, die malt','Prolog, die erste Nacht. Bisher Text auf Schwarz.'],['Das erste Grün','Akt I, Hainherz. Bisher Text-Erinnerung.'],['Der Krieg','Akt II, Z2 „Krieg“. Bisher Text-Rückblende.'],['Am Feuer','Akt II, Geisterherz: das einzige glückliche Bild.'],
+ ['Die Trauer','Akt III: Der Maler malt seine Götter neu. Sie kennen ihn nicht.'],['Wegwischen','Akt III: Er wischt sie weg, immer wieder. Die Welt bleibt Skizze.'],['Sich klein malen','Akt III: Er malt sich als schlafenden Jungen an den Waldrand und vergisst.'],['Die Versuchung','Akt III: Der gemalte Kiro lächelt Mira an und kennt sie nicht.']];
+const OUT={};
+
+(async()=>{
+  const out=document.getElementById('out');
+  const [iK,iW,iF,iB1,iB2]=await Promise.all(['a3_kult','a3_welt','a3_figuren','a3_bilder1','a3_bilder2'].map(n=>img('../art/gen/'+n+'.png')));
+  const fK=prep(iK,{mode:'scale',k:.5,cell:128,foot:124}),fW=prep(iW,{mode:'scale',k:.5,cell:128,foot:124}),fF=prep(iF,{mode:'sheet',tall:50,cell:64,foot:61});
+  const fB=[...paints(iB1,192),...paints(iB2,192)];
+  OUT.a3_kult=[fK,128,4];OUT.a3_welt=[fW,128,4];OUT.a3_fig=[fF,64,4];OUT.a3_bild=[fB,192,4];
+  const fig=i=>fF[i];
+
+  // ---------------- Kultfestung
+  let s=el('section');s.id='s-kult';s.append(el('h2',null,'Kultfestung'));
+  let p=el('div','panel');p.append(el('p','lead','Das Hauptlager des Kults auf dem alten Schlachtfeld und Ferns Kultlager. Grauer Stein, graue Kutten, schwarze Tinte. Die einzigen kräftigen Farben sind die gestohlenen: in den Gläsern und in der Farbpumpe.'));
+  p.append(el('h3',null,'So könnte es aussehen'));
+  p.append(scene(360,200,2,'#3a383e','#343238',[[fK[2],180,160,.9,0,-1],[fK[0],60,90,.62],[fK[0],300,90,.62],[fK[5],180,82,.7],[fK[7],110,95,.6],[fK[7],250,95,.6],[fK[1],120,150,.5],[fK[10],250,150,.5],[fK[3],330,140,.5],[fK[6],40,150,.5],[fK[11],330,192,.5],[fK[15],30,196,.55],[fK[14],210,190,.4,0,-1],[fig(2),180,140,1.1],[fig(10),130,176,1],[fig(11),230,176,1,1]]));
+  p.append(el('h3',null,'Einzeln (Spielgröße, zweifach)'));p.append(strip(fK,KULT,128,1,'dark'));p.append(rawImg('../art/gen/a3_kult.png'));p.append(vote('kult','Kultfestung'));s.append(p);out.append(s);
+
+  // ---------------- Welt & Schlachtfeld
+  s=el('section');s.id='s-welt';s.append(el('h2',null,'Welt & Schlachtfeld'));
+  p=el('div','panel');p.append(el('p','lead','Oben: eine Welt, die sich abwendet (Steckbriefe, vernagelte Tore, übermalte Statuen und Bäume, Cydans schwarze Striche). Unten: das alte Schlachtfeld im Basaltland, wo Feuer- und Wassergott fielen. Die Götter zeigen sich nur in ihren Spuren. Die Salzpfütze mit dem einzelnen Ring ist der leise Ausblick am Ende.'));
+  p.append(el('h3',null,'Ein Dorf, das Brix nicht mehr will'));
+  p.append(scene(360,170,2,'#5f9a45','#6aa84d',[[fW[1],180,110,.8],[fW[0],70,120,.6],[fW[2],290,118,.55],[fW[3],330,150,.6],[fW[4],150,160,.55,0,-1],[fW[5],40,160,.45],[fW[6],260,165,.55],[fig(12),220,140,1,1],[fig(13),110,150,1],[fig(14),300,165,1,1]]));
+  p.append(el('h3',null,'Das Schlachtfeld'));
+  p.append(scene(360,170,2,'#2f2b2e','#2a2729',[[fW[8],90,100,.8],[fW[9],270,100,.8],[fW[10],180,150,.6,0,-1],[fW[11],330,165,.6],[fW[12],50,160,.6],[fW[13],230,158,.55],[fW[14],140,168,.45,0,-1],[fW[15],300,130,.45,0,-1]]));
+  p.append(el('h3',null,'Einzeln (Spielgröße, zweifach)'));p.append(strip(fW,WELT,128,1,'basalt'));p.append(rawImg('../art/gen/a3_welt.png'));p.append(vote('welt','Welt & Schlachtfeld'));s.append(p);out.append(s);
+
+  // ---------------- Figuren
+  s=el('section');s.id='s-fig';s.append(el('h2',null,'Story-Figuren'));
+  p=el('div','panel');p.append(el('p','lead','Gleiche Größe und gleicher Stil wie die abgenommenen Story-Figuren (Kiro, Cydan, Ansel). Der Maler ist Brix in seiner alten Gestalt. Die gemalten Götter und der gemalte Kiro sind absichtlich „zu sauber“, mit Farbtropfen an den Rändern und leeren Augen.'));
+  const ref=await img('../assets/sprites/story_a.png');if(ref){const R=[];for(const i of[0,4])R.push((()=>{const [t,tg]=cnv(64,64);tg.drawImage(ref,(i%4)*64,((i/4)|0)*64,64,64,0,0,64,64);return t})());p.append(el('h3',null,'Zum Vergleich: Kiro und Cydan (schon im Spiel)'));p.append(strip(R,['Kiro','Cydan'],64,3))}
+  p.append(el('h3',null,'Neu (dreifach)'));p.append(strip(fF,FIG,64,3));p.append(rawImg('../art/gen/a3_figuren.png'));p.append(vote('fig','Story-Figuren'));s.append(p);out.append(s);
+
+  // ---------------- Gemälde
+  s=el('section');s.id='s-bild';s.append(el('h2',null,'Erinnerungs-Gemälde'));
+  p=el('div','panel');p.append(el('p','lead','Große Erinnerungen kommen als Gemälde: in der Szene mittig auf Schwarz, Bild für Bild, darunter der Erinnerungstext. Danach liegen sie im Tagebuch. Gespeichert als 192 × 192 Pixel, im Spiel dreifach vergrößert.'));
+  const P=el('div','paint');fB.forEach((f,i)=>{const cd=el('div','card'),[c,g]=cnv(288,288);g.drawImage(f,0,0,288,288);cd.append(c,el('h3',null,BILD[i][0]),el('p',null,BILD[i][1]));P.append(cd)});p.append(P);
+  p.append(rawImg('../art/gen/a3_bilder1.png'));p.append(rawImg('../art/gen/a3_bilder2.png'));p.append(vote('bild','Gemälde'));s.append(p);out.append(s);
+})();
+
+// Ins Spiel backen (aus der Konsole: await bake())
+async function bake(){const meta=await (await fetch('../assets/sprites/meta.json?'+Date.now())).json(),res=[];
+  for(const [name,[F,cell,cols]] of Object.entries(OUT)){const {c,m}=sheetOf(F,cell,cols);const r=await fetch('/__save/assets/sprites/'+name+'.png',{method:'POST',body:c.toDataURL('image/png')});meta[name]=m;res.push(name+' '+r.status+' '+c.width+'x'+c.height)}
+  const r=await fetch('/__save/assets/sprites/meta.json',{method:'POST',body:JSON.stringify(meta)});res.push('meta '+r.status);return res}
+document.getElementById('exp').onclick=()=>{const t=VOTES.map(([id,l])=>{const s=store[id]||{};return l+': '+(s.v==='ok'?'gefällt':s.v==='no'?'eher nicht':'–')+(s.n?' ('+s.n+')':'')}).join('\n');navigator.clipboard.writeText(t)};
+</script>
+</body></html>

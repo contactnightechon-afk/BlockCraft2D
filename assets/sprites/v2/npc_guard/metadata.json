@@ -1,0 +1,36 @@
+{
+  "group_id": "49de9662-1814-4519-bf26-8b2f6e11f2b4",
+  "states": [
+    {
+      "character": {
+        "id": "e264a210-3b05-4733-9db7-074aa8c56c0f",
+        "name": "Idle",
+        "prompt": "cute small village guard boy, chibi proportions with a large round head, slightly rectangular lower face with soft rounded cheeks, large dark oval eyes with a white highlight, soft dark-brown bangs under a rounded steel kettle helmet with a small blue plume, warm peach skin. Light chainmail shirt under a sky-blue tabard with a small golden tree emblem, brown leather belt and bracers, grey trousers, leather boots, holds a tall wooden spear upright and a small round wooden shield with a blue rim on his back. Soft pastel-but-rich palette, outlines in a darker shade of each colour instead of pure black, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T11:11:24.797249+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T11:13:04.789235"
+}

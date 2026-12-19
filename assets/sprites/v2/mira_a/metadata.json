@@ -1,0 +1,36 @@
+{
+  "group_id": "3f68acfe-dcb3-4bfb-b1ed-ec9a465f1e37",
+  "states": [
+    {
+      "character": {
+        "id": "79e6d89b-3d5d-40de-b6a2-9d1893fc4b76",
+        "name": "Idle",
+        "prompt": "young water guardian heroine, water element. Long flowing teal-blue hair with a few braids and small pearl beads, soft determined face with big expressive eyes. Deep sea-blue hooded cloak with silver wave embroidery along the hem, cloak trailing behind her, light silver shoulder clasp shaped like a shell, white-and-aqua tunic, dark blue leggings, soft leather boots. Holds a tall slender staff of pale driftwood topped with a glowing aqua water-crystal orb with a ring of floating droplets. Cool palette: deep blue, aqua, silver, white, with bright cyan glow accents. Graceful slim silhouette with a long cloak and tall staff, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T10:58:10.445460+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T10:59:45.376680"
+}

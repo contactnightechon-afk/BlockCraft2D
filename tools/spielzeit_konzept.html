@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Mehr Story-Spielzeit · Plan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:40px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+h3{font:700 18px PixelFont,monospace;margin:0 0 4px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:900px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:16px 18px;margin:16px 0}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:2px dashed #34353b}
+.vote .btn.g.on{background:#3d6b2a}.vote .btn.c.on{background:#8a3a26}.vote .btn.v.on{background:#6b5520}
+.vote input{flex:1;min-width:220px;background:#111215;color:var(--tx);border:2px solid #2c2d33;padding:5px 8px;font:14px system-ui}
+#exp{position:fixed;right:16px;bottom:16px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.tag{font:12px PixelFont,monospace;padding:1px 8px;border:2px solid var(--lo);background:#1b1c20;color:var(--mu)}
+.tag.h{color:#ffd77a}.tag.w{color:#9fd8ff}.tag.d{color:#c9b0ff}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.var{background:#1b1a1d;border:2px solid var(--lo);padding:10px 12px}
+.var b.k{font:700 15px PixelFont,monospace;color:var(--ac)}
+.var p{margin:6px 0 0;color:#d8d2c4;font-size:14px}
+.need{color:var(--mu);font-size:13px;margin-top:10px}
+.beat{margin:6px 0 0 0;padding-left:18px;color:#d8d2c4}.beat li{margin:3px 0}
+.quote{border-left:4px solid #5a4a2a;padding:2px 10px;color:#f0dcae;font-style:italic;margin:8px 0}
+/* Zeitleiste */
+.tl{margin:10px 0 4px}.tl .row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.tl .lab{width:150px;font:13px PixelFont,monospace;color:var(--mu);text-align:right}
+.tl .bar{flex:1;min-width:0;overflow:hidden;display:flex;height:28px;border:2px solid var(--lo);background:#101114}
+.tl .seg{height:100%;flex:none;border-right:2px solid var(--lo);font:11px PixelFont,monospace;color:#15120c;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.tl .seg.add{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.tl .sum{width:70px;font:14px PixelFont,monospace}
+.scale{display:flex;margin-left:160px;margin-right:80px;font:11px PixelFont,monospace;color:#6d695f}.scale span{flex:1;border-left:2px solid #2b2c31;padding-left:3px}
+.goal{color:var(--ac)}
+.toc a{color:var(--ac);margin-right:14px;font:14px PixelFont,monospace}
+</style></head><body><main>
+<h1>Mehr Story <span>für 12–20 Stunden</span> · Plan</h1>
+<p class="lead">Die Geschichte von Prolog bis Epilog ist fertig und im Spiel. Geschätzt dauert sie gerade <b>12–13 Stunden</b>, also knapp am unteren Rand.
+Hier stehen acht Vorschläge, wie sie länger <i>und</i> besser wird: kein Strecken mit „sammle 20 Holz“, sondern Stellen, an denen die Figuren mehr Raum bekommen.
+Jeder Vorschlag hat zwei Varianten. Klick an, was dir gefällt (auch beide Varianten oder keine), und schreib bei Bedarf eine Anmerkung dazu.
+Bilder entstehen erst nach deiner Wahl, wie immer zuerst als Musterbogen.</p>
+<p class="toc"><a href="#zeit">Zeitleiste</a><a href="#p1">Rückblenden</a><a href="#p2">Gefährten</a><a href="#p3">Cydans Wohltaten</a><a href="#p4">Kiros Spur</a><a href="#p5">Unterwegs</a><a href="#p6">Festung</a><a href="#p7">Nebenherzen</a><a href="#p8">Nachspiel</a></p>
+
+<h2 id="zeit">Zeitleiste</h2>
+<div class="panel"><div class="tl" id="tl"></div>
+<p class="need">Die obere Leiste ist der heutige Stand. Die untere zeigt meinen Vorschlag (gestreift = neu), sie rechnet sich mit deinen Klicks unten neu. <span class="goal">Ziel: 12–20 h.</span> Etwas Luft nach oben bleibt fürs DLC.</p></div>
+
+<div id="out"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<script>
+'use strict';
+const KEY='bc_pocket_spielzeit_v1',store=JSON.parse(localStorage[KEY]||'{}'),save=()=>{localStorage[KEY]=JSON.stringify(store);timeline()};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+// Heutiger Stand (Stunden) und Farben
+const NOW=[['Prolog',0.75,'#e8c27a'],['Akt I',2,'#9ccf6a'],['Akt II',6,'#6fb8e8'],['Akt III',3.3,'#b08ad8'],['Epilog',0.4,'#e8a0b8']];
+const PART={'Akt I':1,'Akt II':2,'Akt III':3,'Nachspiel':5};
+
+// ------------------------------------------------------------------ Die Vorschläge
+const P=[
+ {id:'p1',t:'Spielbare Rückblenden',where:'Akt I, Akt II (Z2), Akt III',part:'Akt II',h:[0.5,1],tone:'Skizzen-Optik',
+  why:'In Runde 2 schon entschieden („große Erinnerungen als spielbare Rückblenden in Skizzen-Optik“), aber bisher nur als Gemälde mit Text gebaut. Drei Stellen, an denen man selbst der Maler ist:',
+  beats:['<b>Das erste Grün</b> (Akt I, Hainherz): Weißes Papier mit Bleistiftlinien. Brix hält einen Pinsel und malt Felder aus: zuerst Gras, dann einen Baum, der beim Malen wächst. Die Stimmen von Feuer und Wasser kommentieren („Zu viele Äste.“).',
+   '<b>Der Krieg</b> (Z2, nachts): Schwarz kriecht über die Skizze. Brix malt Wände aus Wasser und Feuer dagegen. Man kann nicht gewinnen, das Schwarz kommt immer weiter, bis zwei riesige Gestalten fallen. Dann wacht Brix schreiend auf.',
+   '<b>Die Trauer</b> (Akt III): Man malt die beiden Götter neu, Strich für Strich. Sie stehen auf und fragen höflich „Wer bist du?“. Die einzige Geste, die bleibt, ist Wegwischen. Das wiederholt sich, bis man aufhört.'],
+  A:['Kurz und dicht','Je 6–10 Minuten, wenig Bedienung: Felder antippen, die Szene läuft weiter. Wirkt wie ein kurzer Film zum Mitmachen.'],
+  B:['Länger, mit Rätseln','Je 15–20 Minuten: Im „ersten Grün“ muss man Wasser vor den Baum malen, damit er wächst; im „Krieg“ hält man drei Wellen lang Stellungen; in der „Trauer“ wird jede neue Fassung genauer, und trotzdem bleibt der Satz derselbe.'],
+  need:'Skizzen-Kacheln (Bleistift auf Papier, gibt es schon im Kritzelbiom-Stil), Pinsel-Werkzeug, ein Skizzen-Brix und Skizzen-Götter (GPT, ≈ 15 Cent).'},
+
+ {id:'p2',t:'Gefährten-Geschichten',where:'zwischen den Akt-II-Kapiteln, freigeschaltet am Lagerfeuer',part:'Akt II',h:[2,3],tone:'warm, traurig, witzig',
+  why:'Mira, Volt und Fern tragen den ganzen Mittelteil, haben aber noch keine eigenen Abenteuer. Je eine Geschichte von 40–60 Minuten:',
+  beats:['<b>Mira – „Die Sturmnacht“</b>: Hennes altes Logbuch, ein Wrack auf einer Sandbank, eine Kinderjacke mit dem Fischerknoten. Mira rekonstruiert Taros Nacht. Der Spieler ahnt schon, wer Taro ist, Mira noch nicht.',
+   '<b>Volt – „Vaters Pfeifen“</b>: Sein Vater hat fünf Pfeifen der Orgel verkauft, um Medizin zu bezahlen. Jede steht in einer anderen Stadt (als Glockenturm, Kinderspielzeug, Rauchrohr …). Zu jeder gibt es einen Menschen und eine Erinnerung an den Vater. Am Ende bläst Volt eine einzige Pfeife an. Nur einen Ton, die Orgel bleibt fürs Fest.',
+   '<b>Fern – „Die Gegangenen“</b>: Leute aus ihrem Dorf finden, die „mit dem netten Herrn“ gingen. Manche sind grau, einer ist glücklich beim Kult und will nicht zurück. Fern muss lernen, das auszuhalten.'],
+  A:['Freiwillig','Wie Nebenquests: Am Lagerfeuer erzählt die Figur, man entscheidet selbst, wann man hingeht. Wer schnell spielt, lässt sie liegen (die Story bleibt verständlich).'],
+  B:['Fester Teil','Je eine Geschichte gehört fest zu einem Akt-II-Kapitel (Kapitel 1 Volt, 2 Mira, 3 Fern). Mehr Wucht, weil alle Spieler sie erleben.'],
+  need:'Pro Geschichte ein Blatt Requisiten und 2–4 neue Figuren (GPT, zusammen ≈ 40 Cent). Orte entstehen in vorhandenen Städten und an der Küste.'},
+
+ {id:'p3',t:'Cydans Wohltaten',where:'Akt II, Belohnung in Akt III',part:'Akt II',h:[1,1.5],tone:'unheimlich, Detektivarbeit',
+  why:'Cydan ist „der nette Nachbar“, aber bisher sieht man nur das Ergebnis. Hier deckt man selbst auf, was seine Hilfe gekostet hat:',
+  beats:['In fünf Städten gibt es Menschen, denen er geholfen hat: ein geflicktes Dach, ein geheilter Brunnen, ein Arzt, eine Schule, ein Bäcker mit neuem Ofen.',
+   'Bei jedem findet man etwas, das nicht stimmt: Das Kind spricht nicht mehr, der Brunnen schmeckt nach nichts, die Schule hat eine Liste mit Namen und Häkchen.',
+   'Jeder Fund wird ein <b>Beweis</b> im Tagebuch. In Akt III („Die sich erinnern“) kann man sie vorlegen: Je mehr man hat, desto mehr Leute glauben Brix, und im Epilog sagen sie es laut.'],
+  A:['Ermittlungsbrett','Im Tagebuch eine Pinnwand mit Zetteln und roten Fäden zwischen den Funden. Man verbindet selbst, was zusammengehört (kleines Rätsel).'],
+  B:['Einfache Liste','Die Funde stehen als Liste im Tagebuch, Ansels Briefe kommentieren sie. Weniger Bedienung, schneller gebaut.'],
+  need:'Tagebuch-Seite, 5 kleine Szenen-Orte, wenig neue Bilder (vorhandene Bewohner, ein paar Fund-Gegenstände als 32er-Items).'},
+
+ {id:'p4',t:'Kiros Spur',where:'Kultlager in Akt II und III, Abschluss am Grab',part:'Akt III',h:[1,0.5],tone:'leise, herzzerreißend',
+  why:'Kiro stirbt in Akt III, aber man weiß wenig über seine neun Jahre beim Kult. Damit sein Tod noch mehr trifft:',
+  beats:['In Kultlagern liegen <b>acht Seiten aus Kiros Heft</b>: Kinderschrift, die erwachsener wird. „Heute hat der Meister meinen Namen gesagt.“ Später: „Er hat ihn wieder falsch gesagt.“',
+   'Wer alle hat, bekommt am Grab eine Zusatzszene: Mira liest die letzte Seite vor.',
+   'Dazu eine kurze Rückblende, <b>in der man Kiro spielt</b>: als kleiner Junge in der Kultschule, eine Lektion „Du hast keine Familie“, und abends knotet er heimlich am Fischerknoten.'],
+  A:['Mit spielbarer Rückblende','Seiten und Rückblende als Kiro (etwa 15 Minuten, Skizzen-Optik wie Vorschlag 1).'],
+  B:['Nur die Seiten','Die acht Seiten und die Szene am Grab, ohne eigene Rückblende.'],
+  need:'Kind-Kiro (2 Bilder), Kultschule als Requisiten (GPT, ≈ 10 Cent), Heftseiten im Tagebuch.'},
+
+ {id:'p5',t:'Unterwegs',where:'überall zwischen den Story-Orten',part:'Akt II',h:[1,1.5],tone:'witzig, menschlich',
+  why:'Die Wege sind lang (bis zu 2000 Felder), und dabei sagt bisher niemand etwas. Pokémon und Zelda machen gerade diese Strecken lebendig:',
+  beats:['<b>Sprechblasen beim Laufen</b>: Die Gruppe kommentiert, was sie sieht (Biom, Wetter, Nacht, ein Tier, ein Grauer am Wegrand, eine übermalte Statue). Rund 120 kurze Sätze, abhängig vom Akt: lustig in Akt I, still in Akt III.',
+   '<b>Reise-Begegnungen</b>: rund 15 geschriebene Mini-Szenen, die unterwegs auftauchen (ein Händler, der vor dem Kult flieht; ein Kind, das „Kult und Maler“ spielt; ein Grauer, der kurz seinen Namen weiß).',
+   '<b>Lagerfeuer-Abende</b>: Nach jedem Urherz kann man rasten und mit einer Figur reden (Wahl). Kleine Fragen, große Antworten.'],
+  A:['Sprechblasen + Begegnungen','Leicht und überall: Die Welt reagiert, ohne den Spieler aufzuhalten.'],
+  B:['Zusätzlich Lagerfeuer-Abende','Wie A, plus etwa 12 Lagerfeuer-Gespräche mit Wahl. Die Gefährten erzählen von früher (Volts erste Kneipe, Miras Mutter, Ferns Bäume).'],
+  need:'Nur Texte und Szenen, fast keine Bilder. Die Lagerfeuer gibt es schon.'},
+
+ {id:'p6',t:'Die Kultfestung als Dungeon',where:'Akt III, Kapitel 4',part:'Akt III',h:[0.75,1],tone:'bedrückend, Höhepunkt',
+  why:'Die Festung ist heute ein offenes Lager mit vier Wachen. Für den Höhepunkt der Geschichte ist das zu wenig:',
+  beats:['Mehrere Ebenen, organisch und nicht viereckig: Höfe, Zellen mit Grauen, die Farbkammer, der Thronsaal.',
+   'Drei <b>Farbpumpen</b> sabotieren (Rätsel: der Fluss der gestohlenen Farbe muss umgeleitet werden), dann wird der Ritualkreis schwächer.',
+   'Gefangene befreien: Ferns Tante, Josts alter Nachbar, Gesichter aus den Akten davor.',
+   'Oben wartet Kiro.'],
+  A:['Über der Erde','Ein Ring aus Palisaden und grauem Stein auf dem Basalt, mit Höfen und Türmen, offen zum Himmel mit dem Riss.'],
+  B:['Im Götterskelett','Gebaut in die Rippen und den Schädel des gefallenen Feuergotts, halb unter dem Schlachtfeld. Unheimlicher und einzigartig.'],
+  need:'Dungeon-Generator (gibt es aus Pocket 2.0, Etappe D), ein Blatt Festungs-Kacheln, Pumpen-Rätsel. Etwa 20 Cent für Bilder.'},
+
+ {id:'p7',t:'Nebenherzen mit Geschichte',where:'vor jedem Urherz',part:'Akt II',h:[1.5,2.5],tone:'abwechslungsreich',
+  why:'Runde 1 sagt: Nebenherzen führen zum Urherz ihrer Art. Heute heilt man sie ohne Geschichte. Je Urherz zwei kleine Episoden (10–15 Minuten), die den Weg dorthin zeigen:',
+  beats:['Ein Dorf, das ohne sein Herz die Farben verliert, und jemand dort weiß, wo das große Herz liegt.',
+   'Jede Episode endet mit einem Hinweis (Karte, Lied, Spur) statt eines Questpfeils.'],
+  A:['Freiwillig mit Belohnung','Wer sie macht, bekommt eine stärkere Herzgabe und Hinweise fürs Rätsel. Wer nicht, findet das Urherz trotzdem.'],
+  B:['Fester Weg','Man muss zwei Nebenherzen heilen, bevor sich das Urherz zeigt. Mehr Spielzeit, aber Gefahr von Leerlauf.'],
+  need:'Episoden-Vorlagen (Text + Szenen), Herz-Grafik gibt es. Kaum Bildkosten.'},
+
+ {id:'p8',t:'Nachspiel „Spuren des Fremden“',where:'nach dem Abspann',part:'Nachspiel',h:[0.75,0],tone:'geheimnisvoll, Brücke zum DLC',
+  why:'Nach dem Abspann ist die Welt frei, aber die Geschichte verstummt. Eine kurze Kette führt zu den Haken fürs DLC:',
+  beats:['Die Salzpfütze im Basaltland kräuselt sich weiter. Wer genau hinsieht, findet ein Spiegelbild, das nicht Brix ist.',
+   'Der schwarze Strich am Rand der Welt wird jeden Tag ein Feld länger.',
+   'In den Dimensionen hinterlässt der Fremde Zeichen. Am Ende sagt Ansel in einem letzten Brief Brix’ alten Namen beinahe und streicht ihn wieder durch.'],
+  A:['Jetzt bauen','Etwa 45 Minuten nach dem Abspann, endet offen.'],
+  B:['Fürs DLC aufheben','Nichts bauen, die Haken bleiben nur angedeutet. Das DLC beginnt dann genau hier.'],
+  need:'Ein paar Szenen, ein Spiegelbild-Effekt (blockig), Dimensionszeichen als Requisiten.'},
+];
+// Mein Vorschlag (vorbelegt, solange du nichts geklickt hast)
+// Nebenherzen lasse ich vorerst weg (das wäre über 20 h und eher Spielinhalt als Geschichte), das Nachspiel bleibt fürs DLC
+const MINE={p1:'B',p2:'A',p3:'A',p4:'A',p5:'A',p6:'B',p7:null,p8:'B'};
+
+// ------------------------------------------------------------------ Aufbau
+const out=document.getElementById('out');
+P.forEach((p,i)=>{
+  const st=store[p.id]||(store[p.id]={}),box=el('div','panel');box.id=p.id;
+  const hrs=v=>v===0?'0 h':v<1?Math.round(v*60)+' min':(v+' h').replace('.',',');
+  box.append(el('h3',null,(i+1)+'. '+p.t));
+  box.append(el('div','meta','<span class="tag w">'+p.where+'</span><span class="tag h">A: +'+hrs(p.h[0])+' · B: +'+hrs(p.h[1])+'</span><span class="tag d">'+p.tone+'</span>'));
+  box.append(el('p',null,p.why));const ul=el('ul','beat');p.beats.forEach(b=>ul.append(el('li',null,b)));box.append(ul);
+  const cols=el('div','cols');for(const k of ['A','B']){const v=el('div','var');v.append(el('b','k',k+' · '+p[k][0]),el('p',null,p[k][1]));cols.append(v)}box.append(cols);
+  box.append(el('div','need','<b>Was es braucht:</b> '+p.need));
+  const vt=el('div','vote'),mk=(cls,txt,key,val)=>{const b=el('button','btn '+cls,txt);const on=()=>b.classList.toggle('on',st[key]===val);on();b.onclick=()=>{st[key]=st[key]===val?null:val;save();vt.querySelectorAll('button').forEach(x=>x._on())};b._on=on;return b};
+  const inp=el('input');inp.placeholder='Anmerkung …';inp.value=st.n||'';inp.oninput=()=>{st.n=inp.value;save()};
+  vt.append(mk('g','gefällt mir','v','ok'),mk('c','eher nicht','v','no'),el('span','tag','Variante:'),mk('v','A','pick','A'),mk('v','B','pick','B'),mk('v','beide','pick','AB'),inp);
+  box.append(vt);out.append(box);
+});
+
+// ------------------------------------------------------------------ Zeitleiste
+function chosen(){ // Stunden je Vorschlag: deine Wahl, sonst mein Vorschlag
+  return P.map(p=>{const st=store[p.id]||{};if(st.v==='no')return [p,0];const pk=st.pick||(st.v==='ok'?'A':MINE[p.id]);if(!pk)return [p,0];return [p,pk==='AB'?Math.max(...p.h):pk==='B'?p.h[1]:p.h[0]]});
+}
+function timeline(){
+  const tl=document.getElementById('tl'),MAX=27;tl.innerHTML='';
+  const row=(lab,segs)=>{const r=el('div','row'),b=el('div','bar');let s=0;segs.forEach(([n,h,c,add])=>{if(!h)return;s+=h;const g=el('div','seg'+(add?' add':''),h>=0.9?n:'');g.style.width=(h/MAX*100)+'%';g.style.background=c;if(add)g.style.backgroundColor=c;g.title=n+': '+h.toString().replace('.',',')+' h';b.append(g)});r.append(el('div','lab',lab),b,el('div','sum',s.toFixed(1).replace('.',',')+' h'));tl.append(r)};
+  row('heute',NOW.map(([n,h,c])=>[n,h,c]));
+  const add=chosen(),segs=[];NOW.forEach(([n,h,c])=>{segs.push([n,h,c]);add.filter(([p])=>p.part===n).forEach(([p,ah])=>segs.push([p.t,ah,c,1]))});
+  add.filter(([p])=>p.part==='Nachspiel').forEach(([p,ah])=>segs.push([p.t,ah,'#8a8496',1]));
+  row(Object.values(store).some(s=>s&&(s.v||s.pick))?'mit deiner Wahl':'mein Vorschlag',segs);
+  // Skala in derselben Spaltenaufteilung wie die Leisten (Beschriftung links, Summe rechts)
+  const sr=el('div','row');sr.innerHTML='<div class="lab"></div>';const sx=el('div');sx.style.cssText='flex:1;min-width:0;position:relative;height:16px';
+  for(let i=0;i<MAX;i+=3){const t=el('span',null,i+' h');t.style.cssText='position:absolute;left:'+(i/MAX*100)+'%;border-left:2px solid #2b2c31;padding-left:3px;font:11px PixelFont,monospace;color:#6d695f';sx.append(t)}
+  sr.append(sx,el('div','sum'));tl.append(sr);
+  // Zielbereich 12–20 h als Klammer unter den Leisten
+  const z=el('div','row');z.innerHTML='<div class="lab goal">Ziel</div><div style="flex:1;position:relative;height:12px"><div style="position:absolute;left:'+(12/MAX*100)+'%;width:'+(8/MAX*100)+'%;top:0;height:10px;border:2px solid #e0a943;border-top:none"></div></div><div class="sum goal">12–20</div>';tl.append(z);
+}
+timeline();
+document.getElementById('exp').onclick=()=>{
+  const t=P.map((p,i)=>{const s=store[p.id]||{};return (i+1)+'. '+p.t+': '+(s.v==='ok'?'gut':s.v==='no'?'nein':'–')+(s.pick?' · Variante '+s.pick:'')+(s.n?' · '+s.n:'')}).join('\n');
+  navigator.clipboard?.writeText(t);const b=document.getElementById('exp');b.textContent='kopiert';setTimeout(()=>b.textContent='Ergebnis kopieren',1500);
+};
+window.__export=()=>P.map(p=>({id:p.id,t:p.t,...(store[p.id]||{})}));
+</script></body></html>

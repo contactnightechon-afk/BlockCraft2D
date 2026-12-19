@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Konzept – Mechaniken für Tiere und Monster</title>
+<style>
+  body { margin: 0; background: #11140f; color: #e6ead9; font: 14px/1.5 "Trebuchet MS", sans-serif; }
+  header { padding: 24px 30px 6px; max-width: 1100px; }
+  h1 { margin: 0 0 6px; font-size: 24px; color: #ffd57a; }
+  h2 { margin: 30px 30px 6px; font-size: 19px; color: #ffd57a; }
+  h2 small { color: #a59f84; font-size: 13px; font-weight: normal; margin-left: 8px; }
+  p.lead { margin: 0 30px; color: #c3c2a8; max-width: 1050px; }
+  header p { margin: 0 0 8px; color: #c3c2a8; }
+  .box { margin: 12px 30px; background: #1a1f17; border: 1px solid #333c2b; border-radius: 10px; padding: 12px 16px; max-width: 1100px; }
+  .box b { color: #fff1c4; }
+  .bad { color: #ff9f8a; } .good { color: #b6f28a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; padding: 10px 30px; }
+  .card { background: #1a1f17; border: 1px solid #333c2b; border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 72px 1fr; gap: 4px 12px; align-items: start; }
+  .card.sys { grid-template-columns: 1fr; }
+  .card canvas { image-rendering: pixelated; width: 72px; height: 72px; background: #263321; border-radius: 6px; }
+  .card h3 { margin: 0; font-size: 15px; color: #fff6d8; }
+  .card h3 .id { color: #807b62; font-size: 11px; font-weight: normal; margin-left: 4px; }
+  .card p { margin: 3px 0 0; color: #cfcdb5; font-size: 13px; }
+  .card .now { color: #8d8a73; font-size: 12px; }
+  .tags { margin-top: 4px; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 7px; margin: 2px 3px 0 0; background: #2c3524; color: #d8e7b2; }
+  .tag.e1 { background: #24402a; color: #a7f59a; } .tag.e2 { background: #403a20; color: #ffe08a; } .tag.e3 { background: #47262a; color: #ffadb0; }
+  .vote { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 6px; }
+  .vote button { flex: 1; background: #252b20; color: #cfd4bd; border: 1px solid #3c4733; border-radius: 6px; padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer; }
+  .vote button.on.y { background: #2f5a2c; border-color: #6fbf55; color: #e6ffd8; }
+  .vote button.on.l { background: #5a4d22; border-color: #d8b24c; color: #fff3cc; }
+  .vote button.on.n { background: #5a2626; border-color: #c25a5a; color: #ffdede; }
+  .demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px; padding: 10px 30px; }
+  .demo { background: #1a1f17; border: 1px solid #333c2b; border-radius: 10px; padding: 10px 12px; }
+  .demo h3 { margin: 0 0 4px; font-size: 15px; color: #fff6d8; }
+  .demo p { margin: 0 0 8px; color: #cfcdb5; font-size: 13px; }
+  .demo canvas { image-rendering: pixelated; width: 100%; border-radius: 6px; display: block; }
+  #sum { position: sticky; bottom: 0; background: #0d100bee; border-top: 1px solid #333c2b; padding: 10px 30px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  #sum button { background: #3a4a2a; color: #f0ffd8; border: 1px solid #6c8a4e; border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  #sum .cnt b { color: #fff1c4; }
+  textarea { width: 100%; height: 160px; background: #0d100b; color: #dfe6c8; border: 1px solid #333c2b; border-radius: 6px; font: 12px monospace; margin-top: 8px; display: none; }
+  ol { margin: 6px 0; padding-left: 20px; } li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Konzept: Tiere und Monster bekommen eigene Mechaniken</h1>
+  <p>Noch nichts davon ist eingebaut. Gebaut wird erst, wenn du hier ausgewählt und freigegeben hast.</p>
+</header>
+<div class="box">
+  <b>Stand heute:</b> Die 24 Tiere und 47 Monster teilen sich nur <b>6 Verhaltensarten</b>.
+  <span class="bad">Alle friedlichen Tiere laufen zufällig herum und rennen weg, wenn man sie schlägt, vom Huhn bis zum Pferd.</span>
+  Neutrale Tiere (Wolf, Bär, Ziege, Biene) werden erst wütend, wenn man sie trifft. Bei den Monstern gibt es nur „läuft hin und schlägt“, „hält Abstand und schießt“, „nimmt Anlauf“ und „zaubert“.
+  Unterschiede gibt es nur bei Leben, Schaden, Tempo, Fliegen und Hüpfen.<br>
+  <b>Vorschlag:</b> ein gemeinsames System aus <b>Bausteinen</b> (unten A), und jedes Wesen bekommt <b>eine eigene Hauptmechanik</b>, an der man es sofort erkennt (B und C).
+  Alles soll in der Welt sichtbar sein (Blöcke, Spuren, Bewegung), ohne Bildschirm-Overlays und ohne Effekte auf Ausrüstung.
+  <span class="good">Klicke bei jedem Punkt Ja, Später oder Nein. Unten kannst du die Auswahl kopieren und mir schicken.</span>
+</div>
+
+<h2>A · Bausteine <small>gemeinsame Systeme, die viele Wesen nutzen</small></h2>
+<div class="grid" id="sys"></div>
+
+<h2>Beispiele in Bewegung <small>so könnten Herde und Rudel aussehen (vereinfacht)</small></h2>
+<div class="demos">
+  <div class="demo"><h3>Herde (Baustein 2)</h3><p>Schafe folgen einem Leittier und halten Abstand zueinander. Kommt die Figur zu nah, flieht die ganze Herde gemeinsam und sammelt sich danach wieder.</p><canvas id="d1" width="240" height="120"></canvas></div>
+  <div class="demo"><h3>Rudel (Baustein 2 + 7)</h3><p>Wölfe umkreisen die Figur, einer duckt sich (Vorwarnung) und springt, die anderen bleiben auf der Flanke. Der Angriff ist immer angekündigt, man kann ausweichen.</p><canvas id="d2" width="240" height="120"></canvas></div>
+</div>
+
+<h2>B · Tiere <small>jedes Tier bekommt ein eigenes Verhalten</small></h2>
+<div class="grid" id="ani"></div>
+
+<h2>C · Monster <small>jedes Monster bekommt eine eigene, angekündigte Fähigkeit</small></h2>
+<div class="grid" id="mon"></div>
+
+<h2>D · Wie es gebaut würde</h2>
+<div class="box">
+  <ol>
+    <li><b>Ein eigenes Modul</b> <code>js/mobtraits.js</code>. Jedes Wesen bekommt in seiner Datenzeile eine Liste von Bausteinen, zum Beispiel <code>tr: ['herde', 'grasen', 'schlaf:nacht']</code>. In <code>entities.js</code> kommt nur eine kurze Hook-Zeile dazu. Neue Wesen bekommen ihre Mechaniken dann über die Daten.</li>
+    <li><b>Reihenfolge:</b> (1) Bausteine und 8–10 Tiere, die sofort auffallen (Herde, Flucht-Arten, Schlaf, Spuren) → (2) Monster-Fähigkeiten mit Vorwarnung, nach Biom → (3) Tier gegen Tier, Füttern und Vertrauen.</li>
+    <li><b>Neue Bilder nur, wo es nötig ist</b> (eingerollter Igel, Netz, Ei, Bau-Loch, Schlaf-Pose). Wie immer kommen sie zuerst als Musterbogen zu dir. Aussehen und Klang von Kuh und Schwein bleiben unverändert.</li>
+    <li><b>Für Handys:</b> Die Bausteine rechnen nur für Wesen in der Nähe und prüfen höchstens ein paar Mal pro Sekunde. Es sammelt sich nichts an: Spuren, Eier und Netze haben Obergrenzen und verschwinden wieder.</li>
+  </ol>
+</div>
+
+<div id="sum"><span class="cnt" id="cnt"></span><button id="copy">Auswahl als Text anzeigen</button><button id="reset">Auswahl leeren</button><textarea id="out" readonly></textarea></div>
+
+<script type="module">
+import { loadData } from './js/data.js';
+import { loadArt, drawCell, floorImg } from './js/art.js';
+await loadData(); await loadArt();
+
+// ---------------------------------------------------------------- Inhalte
+const SYS = [
+  ['s1', 'Tagesrhythmus', 'Tiere schlafen (liegen, Augen zu, kleine Zzz-Pixel) zu ihrer Ruhezeit. Nachtaktive Tiere (Eule, Waschbär, Igel, Fuchs) sind nachts unterwegs und schlafen tagsüber in Bäumen oder Büschen. Schlafende Tiere kann man vorsichtig umgehen; rennen weckt sie.', 'e1'],
+  ['s2', 'Herden und Rudel', 'Ein Leittier geht voran, die anderen folgen mit Abstand. Bei Gefahr flieht die Herde gemeinsam. Raubtiere jagen im Rudel: umkreisen, flankieren, einer greift an.', 'e2'],
+  ['s3', 'Eigene Flucht je Tier', 'Statt „alle rennen weg“: Hase schlägt Haken und verschwindet im Bau, Eichhörnchen flüchtet in eine Baumkrone, Igel rollt sich ein, Ente schwimmt raus, Krähe fliegt auf und kreist, Schildkröte zieht sich ein.', 'e2'],
+  ['s4', 'Spuren in der Welt', 'Tiere verändern die Welt ein wenig: Schafe grasen (Gras wird kurz und wächst nach), Hühner legen Eier, Bienen fliegen Blumen an und lassen Felder schneller wachsen, Eichhörnchen vergraben Nüsse (manchmal wächst ein Setzling), Schnecken hinterlassen eine glänzende Spur.', 'e2'],
+  ['s5', 'Tier gegen Tier', 'Kleine Nahrungsketten: Fuchs jagt Hasen und Hühner, Wolf jagt Schafe, Eule jagt nachts im Gras, Bär plündert Bienenstöcke. Man kann zuschauen oder eingreifen.', 'e3'],
+  ['s6', 'Füttern und Vertrauen', 'Jedes Tier hat ein Lieblingsfutter. Hält man es in der Hand, kommt das Tier näher. Wiederholtes Füttern macht es zutraulich (folgt einem, flieht nicht mehr). Große Folgen wie Reiten oder Begleiter sind eigene, spätere Schritte.', 'e2'],
+  ['s7', 'Angekündigte Angriffe', 'Jede besondere Monster-Fähigkeit hat eine sichtbare Vorwarnung (ducken, aufleuchten, scharren, Boden markieren), dann ein Ausweich-Fenster, danach eine kurze Schwäche des Monsters. Kämpfe werden lesbar statt nur Zahlen.', 'e2'],
+  ['s8', 'Mut und Rückzug', 'Monster mit wenig Leben fliehen, holen Hilfe oder werden verzweifelt (schneller, aber ungenau). Gruppen stimmen sich ab: Fernkämpfer bleiben hinten, Nahkämpfer vorn.', 'e2'],
+  ['s9', 'Gelände nutzen', 'Monster nutzen ihre Umgebung: Netze spinnen, unter Sand tauchen, sich als Busch oder Truhe tarnen, im hohen Gras lauern, Eis legen, Spuren aus Glut ziehen.', 'e3'],
+];
+// [id, Name, Blatt, Reihe, Seite, heute, Vorschlag, Bausteine, Aufwand]
+const ANI = [
+  ['sheep', 'Wollschaf', 'animals', 0, 0, 'Herde, grast: das Gras unter ihm wird kurz und wächst nach. Folgt einem, wenn man Weizen in der Hand hält.', 's2 s4 s6', 'e1'],
+  ['pig', 'Würfelschwein', 'animals', 0, 1, 'Wühlt mit der Schnauze im Boden und findet manchmal eine Karotte oder Wurzel; suhlt sich an Wasserrändern. (Aussehen und Klang bleiben.)', 's4', 'e1'],
+  ['cow', 'Fleckenkuh', 'animals', 1, 0, 'Kleine Herde, die sich mittags in den Schatten von Bäumen legt; folgt Weizen. (Aussehen und Klang bleiben.)', 's2 s1', 'e1'],
+  ['chicken', 'Kastenhuhn', 'animals', 1, 1, 'Pickt, legt ab und zu ein Ei ins Gras, flattert bei Flucht über einen Block, schläft nachts auf Zäunen.', 's4 s1 s3', 'e1'],
+  ['fox', 'Glutfuchs', 'animals', 2, 0, 'Pirscht sich an Hasen und Hühner und springt von oben (Mäuselsprung). Nachts aktiver. Zutraulich bringt er ab und zu einen Fund.', 's5 s1 s6', 'e2'],
+  ['bunny', 'Hoppel', 'animals', 2, 1, 'Schlägt Haken und verschwindet in einem Bau-Loch, kommt später wieder heraus. Knabbert an Karotten auf Feldern.', 's3 s4', 'e1'],
+  ['deer', 'Lichthirsch', 'animals', 3, 0, 'Sehr scheu (flieht schon von weitem), springt über Hindernisse, äst in kleinen Gruppen; das Leittier hebt warnend den Kopf.', 's2 s3', 'e1'],
+  ['turtle', 'Würfelkröte', 'animals', 3, 1, 'Zieht sich bei Gefahr ein: Treffer machen kaum Schaden. Sonnt sich auf Steinen und schwimmt.', 's3', 'e1'],
+  ['wolf', 'Graufell', 'animals2', 0, 0, 'Rudel aus 3–4: umkreist, flankiert, einer springt mit Vorwarnung. Jagt Schafe. Mit Fleisch zutraulich.', 's2 s5 s7', 'e3'],
+  ['bear', 'Blockbär', 'animals2', 0, 1, 'Hat ein Revier: richtet sich brummend auf (Warnung), greift erst danach an. Fischt am Fluss, plündert Bienenstöcke.', 's7 s5', 'e2'],
+  ['owl', 'Schneeeule', 'animals2', 1, 0, 'Tags schlafend in Bäumen, dreht den Kopf zur Figur. Nachts Sturzflüge ins Gras.', 's1 s5', 'e1'],
+  ['penguin', 'Frackwatschel', 'animals2', 1, 1, 'Rutscht bei Flucht auf dem Bauch übers Eis (sehr schnell) und springt ins Wasser; steht in Gruppen am Ufer.', 's3 s2', 'e1'],
+  ['camel', 'Dünenkamel', 'animals2', 2, 0, 'Wandert in einer Reihe (Karawane), lagert in der Mittagshitze; schlägt man es, spuckt es (kurz langsamer).', 's2 s1', 'e1'],
+  ['parrot', 'Farbschnabel', 'animals2', 2, 1, 'Fliegt in bunten Schwärmen zwischen Dschungelbäumen und ahmt Geräusche nach, auch von Monstern in der Nähe (eine Warnung).', 's2', 'e2'],
+  ['hedgehog', 'Stachelkugel', 'animals2', 3, 0, 'Rollt sich ein: Treffer prallen mit Rückstoß ab. Nachts unterwegs, frisst Schnecken.', 's3 s1', 'e1'],
+  ['raccoon', 'Ringelschweif', 'animals2', 3, 1, 'Nachts unterwegs: schnappt herumliegende Gegenstände und rennt damit weg; erwischt man ihn, lässt er sie fallen. Wäscht Futter am Wasser.', 's1 s4', 'e2'],
+  ['butterfly', 'Glutfalter', 'animals3', 0, 0, 'Fliegt Blumen an; wo viele Falter waren, wachsen mehr Blumen nach. Nachts sammeln sie sich an Lichtquellen.', 's4', 'e1'],
+  ['bee', 'Pollensummer', 'animals3', 0, 1, 'Pendelt zwischen Blumen und Stock, Felder in der Nähe wachsen schneller. Schlägt man den Stock, wird der ganze Schwarm wütend.', 's4 s2', 'e2'],
+  ['duck', 'Teichente', 'animals3', 1, 0, 'Schwimmt in einer Reihe (Mutter und Küken), taucht nach Futter, fliegt bei Gefahr übers Wasser davon.', 's2 s3', 'e1'],
+  ['squirrel', 'Nussflitzer', 'animals3', 1, 1, 'Flüchtet in eine Baumkrone; vergräbt Nüsse, aus denen manchmal ein Setzling wächst.', 's3 s4', 'e1'],
+  ['goat', 'Felsziege', 'animals3', 2, 0, 'Klettert auf Felsen und Kanten, wo man nicht hinkommt; scharrt und rammt, wenn man zu nah kommt (Rückstoß).', 's7', 'e2'],
+  ['horse', 'Wiesenross', 'animals3', 2, 1, 'Herde, die gemeinsam galoppiert. Mit Äpfeln zutraulich, Reiten wäre ein eigener, späterer Schritt.', 's2 s6', 'e2'],
+  ['snail', 'Moosschnecke', 'animals3', 3, 0, 'Hinterlässt eine glänzende Schleimspur (verblasst), zieht sich ins Haus zurück, kommt nach Regen heraus.', 's4 s3', 'e1'],
+  ['crow', 'Rabenkrähe', 'animals3', 3, 1, 'Folgt der Figur in Abstand, pickt beim Abbauen Samen auf, warnt andere Tiere (alle in der Nähe werden scheu).', 's3 s5', 'e2'],
+];
+const MON = [
+  ['slime', 'Moosschleim', 'monsters1', 0, 0, 'Teilt sich beim Tod in zwei kleine Schleime, die wieder zueinander wollen; vereinen sie sich, ist er wieder groß.', 's8', 'e2'],
+  ['zombie', 'Moderling', 'monsters1', 0, 1, 'Langsam, aber ruft stöhnend die Nachbarn; tags zieht er sich in Schatten und Höhlen zurück.', 's1 s8', 'e1'],
+  ['skeleton', 'Knochenschütze', 'monsters1', 1, 0, 'Sucht Deckung hinter Blöcken und hält Abstand; spannt sichtbar und schießt eine Dreier-Salve.', 's7 s9', 'e2'],
+  ['beetle', 'Felskrabbler', 'monsters1', 1, 1, 'Panzer vorn: von vorn kaum Schaden. Rollt sich ein und rollt als Kugel heran, prallt an Wänden ab und liegt kurz auf dem Rücken.', 's7', 'e2'],
+  ['bat', 'Höhlenflatterer', 'monsters1', 2, 0, 'Hängt schlafend an der Höhlendecke, schwärmt im Zickzack und meidet Fackellicht.', 's1 s2', 'e1'],
+  ['spider', 'Kastenspinne', 'monsters1', 2, 1, 'Spinnt Netze zwischen Blöcken (verlangsamen, mit der Waffe zerschneidbar), lauert darin und seilt sich von oben ab.', 's9', 'e3'],
+  ['wisp', 'Irrlicht', 'monsters1', 3, 0, 'Weicht aus, wenn man ihm folgt, und lockt in Richtung anderer Monster. Erscheint nachts und im Sumpf.', 's9', 'e2'],
+  ['bramble', 'Dornenwicht', 'monsters1', 3, 1, 'Getarnt als Busch; Berührung sticht. Feuer trifft ihn besonders stark.', 's9', 'e2'],
+  ['magma', 'Magmagolem', 'monsters2', 0, 0, 'Zieht eine Glutspur. Wasser kühlt ihn ab: Die Kruste wird dunkel, und er ist verwundbar.', 's9 s7', 'e2'],
+  ['icesent', 'Eiswächter', 'monsters2', 0, 1, 'Friert den Boden um sich ein (rutschig); ein Eisschild muss erst zerschlagen werden.', 's9 s7', 'e2'],
+  ['knight', 'Kerkerritter', 'monsters2', 1, 0, 'Schild blockt von vorn; nach seinem Schlag gibt es ein kurzes Konter-Fenster.', 's7', 'e2'],
+  ['cultist', 'Leerenkultist', 'monsters2', 1, 1, 'Zeichnet einen Kreis auf den Boden, in dem er sich heilt, und flieht zurück dorthin. Den Kreis kann man zerstören.', 's8 s9', 'e2'],
+  ['mimic', 'Truhenschnapper', 'monsters2', 2, 0, 'Steht still als Truhe und schnappt zu, wenn man öffnet. Aufmerksame sehen, dass er leicht atmet.', 's9', 'e2'],
+  ['cscorp', 'Kristallskorpion', 'monsters2', 2, 1, 'Gräbt sich ein (Kristallspitzen schauen heraus) und taucht hinter einem auf; Stachel mit Vorwarnung.', 's9 s7', 'e2'],
+  ['phantom', 'Würfelgespenst', 'monsters2', 3, 0, 'Nur im Licht ganz sichtbar, im Dunkeln fast unsichtbar; springt kurz durch Wände.', 's9', 'e2'],
+  ['shroom', 'Kappling', 'monsters2', 3, 1, 'Gibt beim Tod eine Sporenwolke ab (verlangsamt), dort wachsen danach kleine Pilze.', 's4', 'e1'],
+  ['sandgolem', 'Sandkoloss', 'monsters3', 0, 0, 'Wandert als Sandhügel unter der Oberfläche und bricht unter der Figur hervor (Hügel = Vorwarnung).', 's9 s7', 'e3'],
+  ['sunlizard', 'Sonnenechse', 'monsters3', 0, 1, 'Tags schnell und heiß, nachts träge; sonnt sich auf Steinen und flieht vor Wasser.', 's1', 'e1'],
+  ['yeti', 'Frostzottel', 'monsters3', 1, 0, 'Wirft Schneebälle; schlägt auf den Boden, worauf Eiszapfen fallen (Schatten markieren die Stellen).', 's7', 'e2'],
+  ['frostwolf', 'Eiswolf', 'monsters3', 1, 1, 'Rudel wie Graufell; heult und ruft so das Rudel herbei.', 's2 s7', 'e2'],
+  ['panther', 'Rankenpanther', 'monsters3', 2, 0, 'Lauert unsichtbar im hohen Gras (das Gras bewegt sich), Sprung mit Vorwarnung.', 's9 s7', 'e2'],
+  ['frog', 'Giftquaker', 'monsters3', 2, 1, 'Zunge zieht die Figur heran; springt zwischen Seerosen.', 's7', 'e2'],
+  ['bog', 'Moorschlurf', 'monsters3', 3, 0, 'Taucht im Moor unter; sein Griff hält kurz fest (Bewegen befreit).', 's9 s7', 'e2'],
+  ['firefly', 'Laternenkäfer', 'monsters3', 3, 1, 'Friedlich: Schwärme sammeln sich nachts über Wasser und blinken gemeinsam.', 's2 s1', 'e1'],
+  ['voidwraith', 'Leerenschemen', 'monsters4', 0, 0, 'Wechselt zwischen sichtbar und Leere und ist nur sichtbar verwundbar; gleitet durch Wände.', 's9', 'e2'],
+  ['starsprite', 'Sternenfunke', 'monsters4', 0, 1, 'Schießt in Sternbild-Mustern (Linien vorher angedeutet), flieht bei Tagesanbruch.', 's7 s1', 'e2'],
+  ['lavahound', 'Glutrüde', 'monsters4', 1, 0, 'Rudel; Feuerspur, springt über Lava.', 's2 s9', 'e2'],
+  ['imp', 'Funkenwicht', 'monsters4', 1, 1, 'Wirft Funken, die trockenes Gras kurz brennen lassen; lacht und flieht, wenn er getroffen wird.', 's9 s8', 'e2'],
+  ['cturtle', 'Drusenschildkröte', 'monsters4', 2, 0, 'Kristallpanzer vorn, Schwachstelle hinten; zieht sich ein.', 's7', 'e1'],
+  ['mirror', 'Spiegelritter', 'monsters4', 2, 1, 'Wirft Geschosse zurück; nur von der Seite oder von hinten verwundbar.', 's7', 'e2'],
+  ['clockbug', 'Uhrwerkkäfer', 'monsters4', 3, 0, 'Läuft geradeaus bis zur Wand, muss sich dann aufziehen (Pause = verwundbar).', 's7', 'e1'],
+  ['shadowcat', 'Schattenkatze', 'monsters4', 3, 1, 'Nur im Schatten unsichtbar, springt von Schatten zu Schatten.', 's9', 'e2'],
+  ['crab', 'Seepockenkrabbe', 'monsters5', 0, 0, 'Läuft seitwärts, Schere blockt von vorn, gräbt sich am Strand ein.', 's9 s7', 'e1'],
+  ['jelly', 'Gallertglocke', 'monsters5', 0, 1, 'Treibt, pulsiert vor einer Entladung; Berührung lädt elektrisch.', 's7', 'e1'],
+  ['harpy', 'Sturmharpyie', 'monsters5', 1, 0, 'Kreist, Sturzflug mit Schatten-Vorwarnung, Federhagel.', 's7', 'e2'],
+  ['ram', 'Donnerwidder', 'monsters5', 1, 1, 'Scharrt (Vorwarnung), rammt geradeaus, prallt an Wänden ab und ist kurz benommen.', 's7', 'e1'],
+  ['necro', 'Knochenbeschwörer', 'monsters5', 2, 0, 'Beschwört schon jetzt; dazu ein Knochenschild aus seinen Skeletten, der zerfällt, wenn sie fallen.', 's8', 'e2'],
+  ['brute', 'Steinbrecher', 'monsters5', 2, 1, 'Holt aus und schlägt eine Erdwelle (Ring auf dem Boden vorher sichtbar); langsam.', 's7', 'e1'],
+  ['runegolem', 'Runenwächter', 'monsters5', 3, 0, 'Runen leuchten nacheinander auf; nur die leuchtende ist die Schwachstelle.', 's7', 'e2'],
+  ['ratking', 'Rattenkönig', 'monsters5', 3, 1, 'Ruft Gefolge; flieht, wenn er allein ist.', 's8', 'e1'],
+  ['lanternghost', 'Laternengeist', 'monsters6', 0, 1, 'Seine Laterne ist sein Leben: Wasser oder ein gezielter Schlag löscht sie, dann ist er schwach.', 's7', 'e2'],
+  ['banshee', 'Klagefrau', 'monsters6', 1, 0, 'Klageschrei mit Vorwarnung: stößt alles im Umkreis zurück.', 's7', 'e1'],
+  ['poltergeist', 'Poltergeist', 'monsters6', 1, 1, 'Lässt lose Dinge in der Nähe (Töpfe, Kisten-Deko) schweben und wirft sie.', 's9', 'e3'],
+  ['candleghost', 'Kerzenwicht', 'monsters6', 2, 0, 'Kleine Flamme auf dem Kopf; Wasser löscht ihn, im Dunkeln wird er stärker.', 's9', 'e1'],
+  ['ghostknight', 'Geisterritter', 'monsters6', 2, 1, 'Durchscheinend: nur direkt nach seinem eigenen Angriff verwundbar.', 's7', 'e1'],
+  ['scarecrowm', 'Vogelscheuchling', 'monsters6', 3, 0, 'Steht reglos wie eine Vogelscheuche auf Feldern, Krähen sitzen auf ihm. Erst wenn man vorbeigeht, dreht er den Kopf.', 's9', 'e2'],
+  ['ghostcat', 'Schemenkatze', 'monsters6', 3, 1, 'Friedlich: folgt einem ein Stück und verschwindet, wenn man sich umdreht.', 's9', 'e1'],
+];
+const EFF = { e1: 'klein', e2: 'mittel', e3: 'groß' };
+const SN = Object.fromEntries(SYS.map(s => [s[0], s[1]]));
+
+// ---------------------------------------------------------------- Auswahl
+const V = JSON.parse(localStorage.wmk || '{}');
+const save = () => { localStorage.wmk = JSON.stringify(V); summary(); };
+function vote(el, id) {
+  const d = document.createElement('div'); d.className = 'vote';
+  for (const [k, t] of [['y', 'Ja'], ['l', 'Später'], ['n', 'Nein']]) { const b = document.createElement('button'); b.textContent = t; b.className = k + (V[id] === k ? ' on' : ''); b.onclick = () => { V[id] = V[id] === k ? undefined : k; if (!V[id]) delete V[id]; d.querySelectorAll('button').forEach(q => q.classList.toggle('on', V[id] === q.className[0])); save(); }; d.append(b); }
+  el.append(d);
+}
+const SPR = [];
+function sprite(sheet, r, side) { const c = document.createElement('canvas'); c.width = 72; c.height = 72; SPR.push({ g: c.getContext('2d'), sheet, idle: r * 4 + (side ? 2 : 0), walk: r * 4 + (side ? 3 : 1) }); return c; }
+for (const [id, n, txt, e] of SYS) { const el = document.createElement('div'); el.className = 'card sys'; el.innerHTML = `<div><h3>${id.slice(1)} · ${n}</h3><p>${txt}</p><div class="tags"><span class="tag ${e}">Aufwand ${EFF[e]}</span></div></div>`; vote(el, id); document.getElementById('sys').append(el); }
+function list(box, L) {
+  for (const [id, n, sheet, r, side, txt, tr, e] of L) {
+    const el = document.createElement('div'); el.className = 'card'; el.append(sprite(sheet, r, side));
+    const d = document.createElement('div'); d.innerHTML = `<h3>${n}<span class="id">${id}</span></h3><p>${txt}</p><div class="tags">${tr.split(' ').map(s => `<span class="tag">${s.slice(1)} ${SN[s]}</span>`).join('')}<span class="tag ${e}">Aufwand ${EFF[e]}</span></div>`;
+    el.append(d); vote(el, id); box.append(el);
+  }
+}
+list(document.getElementById('ani'), ANI); list(document.getElementById('mon'), MON);
+function summary() {
+  const all = [...SYS.map(s => [s[0], s[1]]), ...ANI.map(a => [a[0], a[1]]), ...MON.map(m => [m[0], m[1]])];
+  const c = { y: 0, l: 0, n: 0 }; for (const [id] of all) if (V[id]) c[V[id]]++;
+  document.getElementById('cnt').innerHTML = `Ja <b>${c.y}</b> · Später <b>${c.l}</b> · Nein <b>${c.n}</b> · offen <b>${all.length - c.y - c.l - c.n}</b>`;
+  const t = k => all.filter(([id]) => V[id] === k).map(([id, n]) => n).join(', ') || '–';
+  document.getElementById('out').value = `Mechaniken-Auswahl\nJa: ${t('y')}\nSpäter: ${t('l')}\nNein: ${t('n')}`;
+}
+summary();
+document.getElementById('copy').onclick = () => { const o = document.getElementById('out'); o.style.display = 'block'; o.select(); navigator.clipboard?.writeText(o.value).catch(() => {}); };
+document.getElementById('reset').onclick = () => { for (const k in V) delete V[k]; save(); document.querySelectorAll('.vote button').forEach(b => b.classList.remove('on')); };
+
+// ---------------------------------------------------------------- Beispiele (vereinfacht: echte Sprites auf echtem Boden, Figur als kleiner Marker)
+function ground(g, w, h) { for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) g.drawImage(floorImg(1, x / 32, y / 32, 0), x, y); }
+function hero(g, x, y) { g.fillStyle = '#20160f'; g.fillRect(x - 4, y - 13, 8, 13); g.fillStyle = '#e8873a'; g.fillRect(x - 3, y - 12, 6, 6); g.fillStyle = '#f3c9a0'; g.fillRect(x - 2, y - 11, 4, 3); g.fillStyle = '#3a5f9a'; g.fillRect(x - 3, y - 6, 6, 5); }
+const shadow = (g, x, y, w) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(Math.round(x - w), Math.round(y - 1), w * 2, 2); };
+const d1 = document.getElementById('d1').getContext('2d'), d2 = document.getElementById('d2').getContext('2d');
+const sheep = Array.from({ length: 5 }, (_, i) => ({ x: 60 + i * 14, y: 60 + (i % 2) * 14, vx: 0, vy: 0 }));
+let T = 0, last = performance.now();
+function herd(dt) {
+  const g = d1; ground(g, 240, 120);
+  const ph = T % 12, px = ph < 5 ? -20 : 20 + (ph - 5) * 30, py = 70; const L = sheep[0];
+  const tx = 80 + Math.cos(T * 0.3) * 50, ty = 60 + Math.sin(T * 0.45) * 22, flee = Math.hypot(L.x - px, L.y - py) < 70;
+  sheep.forEach((s, i) => {
+    let ax, ay;
+    if (flee) { const d = Math.hypot(s.x - px, s.y - py) || 1; ax = (s.x - px) / d * 70; ay = (s.y - py) / d * 50; }
+    else if (i === 0) { ax = (tx - s.x) * 0.6; ay = (ty - s.y) * 0.6; }
+    else { const f = sheep[i - 1]; const d = Math.hypot(f.x - s.x, f.y - s.y); ax = d > 16 ? (f.x - s.x) * 1.4 : 0; ay = d > 16 ? (f.y - s.y) * 1.4 : 0; }
+    for (const o of sheep) if (o !== s) { const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < 12 && d > 0) { ax += (s.x - o.x) / d * 40; ay += (s.y - o.y) / d * 40; } }
+    s.vx += (ax - s.vx) * Math.min(1, dt * 3); s.vy += (ay - s.vy) * Math.min(1, dt * 3); s.x = Math.max(10, Math.min(230, s.x + s.vx * dt)); s.y = Math.max(28, Math.min(112, s.y + s.vy * dt));
+  });
+  [...sheep].sort((a, b) => a.y - b.y).forEach((s, i) => { shadow(g, s.x, s.y, 8); drawCell(g, 'animals', Math.hypot(s.vx, s.vy) > 8 && (T * 6 | 0) % 2 ? 1 : 0, s.x, s.y, { scale: 0.42, flip: s.vx < 0 }); });
+  if (px > -10 && px < 250) hero(g, px, py);
+}
+const wolves = [0, 1, 2].map(i => ({ a: i * 2.1, x: 120, y: 60, lunge: 0 }));
+function pack(dt) {
+  const g = d2; ground(g, 240, 120); const px = 120, py = 66, cyc = T % 6, attacker = Math.floor(T / 6) % 3;
+  wolves.forEach((w, i) => {
+    w.a += dt * 0.6; let tx = px + Math.cos(w.a) * 52, ty = py + Math.sin(w.a) * 30, crouch = 0;
+    if (i === attacker) { if (cyc > 3 && cyc < 4.2) { crouch = 1; tx = w.x; ty = w.y; } else if (cyc >= 4.2 && cyc < 4.7) { tx = px + (w.x - px) * 0.25; ty = py + (w.y - py) * 0.25; } }
+    const k = i === attacker && cyc >= 4.2 && cyc < 4.7 ? 8 : 2.5; w.x += (tx - w.x) * Math.min(1, dt * k); w.y += (ty - w.y) * Math.min(1, dt * k); w.c = crouch;
+  });
+  hero(g, px, py);
+  [...wolves].sort((a, b) => a.y - b.y).forEach(w => { shadow(g, w.x, w.y, 9); if (w.c && (T * 8 | 0) % 2) { g.fillStyle = '#ff5050'; g.fillRect(Math.round(w.x) - 1, Math.round(w.y) - 30, 2, 5); g.fillRect(Math.round(w.x) - 1, Math.round(w.y) - 23, 2, 2); } drawCell(g, 'animals2', (T * 5 | 0) % 2 ? 1 : 0, w.x, w.y, { scale: 0.46, flip: w.x > px, sy: w.c ? 0.8 : 1 }); });
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  for (const s of SPR) { s.g.clearRect(0, 0, 72, 72); drawCell(s.g, s.sheet, (T * 2.5 | 0) % 2 ? s.walk : s.idle, 36, 66, { scale: 0.95 }); }
+  herd(dt); pack(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

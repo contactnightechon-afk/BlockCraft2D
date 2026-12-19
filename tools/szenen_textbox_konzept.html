@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Szenen &amp; Textboxen · Musterbogen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--bg2:#1a1b1f;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943;--gd:#79c05f;--bd:#d6583f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:48px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+h2 .no{color:var(--ac);margin-right:10px}
+h3{font:700 16px PixelFont,monospace;margin:18px 0 6px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:900px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0}
+canvas.sc{display:block;width:100%;image-rendering:pixelated;background:#000;border:2px solid var(--lo);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.btn:hover{background:#44464e}.btn.on{background:#8a5f1d;box-shadow:inset 2px 2px 0 #c18a35,inset -2px -2px 0 #5c3d10}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}
+.pc div{background:#1f2024;border:2px solid var(--lo);padding:8px 10px}
+.pc b{font-family:PixelFont,monospace}.pro b{color:var(--gd)}.con b{color:var(--bd)}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:2px dashed #34353b}
+.vote .btn.g.on{background:#3d6b2a;box-shadow:inset 2px 2px 0 #64a046,inset -2px -2px 0 #24401a}
+.vote .btn.c.on{background:#8a3a26;box-shadow:inset 2px 2px 0 #c0604a,inset -2px -2px 0 #55220f}
+.vote input{flex:1;min-width:220px;background:#111215;color:var(--tx);border:2px solid #2c2d33;padding:5px 8px;font:14px system-ui}
+.tag{font:12px PixelFont,monospace;color:#111;background:var(--ac);padding:1px 6px;margin-left:8px}
+pre{background:#0f1012;border:2px solid #2c2d33;color:#e9d7a8;font:12.5px/1.45 Consolas,monospace;padding:10px 12px;overflow:auto;max-height:420px}
+ul{margin:6px 0 6px 18px;padding:0}li{margin:2px 0}
+#exp{position:fixed;right:16px;bottom:16px;z-index:9}
+</style></head><body><main>
+<h1>Szenen &amp; <span>Textboxen</span></h1>
+<p class="lead">Musterbogen für <b>BlockCraft: A Pocket Adventure</b>. Hintergrund ist ein echtes Bild aus dem Spiel (Lichtungshain, quer wie auf dem Handy).
+Die Figuren sind die vorhandenen Sprites. Kiro ist der neue Entwurf aus <code>tools/npc_konzept.html</code>.
+Wähle unter jedem Bild eine Ansicht (Zeile, Wahl, Ausruf), stimme mit <b>Gut</b> oder <b>Ändern</b> ab und schreib Anmerkungen dazu.
+Unten kannst du die Beispielszene aus dem Prolog abspielen. Mit „Ergebnis kopieren“ (unten rechts) kannst du mir alles schicken.</p>
+
+<h2><span class="no">1</span>Vier Textboxen</h2>
+<p class="lead">Alle vier gehen auch zusammen. Meine Empfehlung steht in Abschnitt 3.</p>
+<div id="variants"></div>
+
+<h2><span class="no">2</span>Briefe von Ansel</h2>
+<p class="lead">Pips bringt Ansels Briefe, egal wo du bist. Der Vogel landet, der Brief geht auf, und das Spiel läuft danach sofort weiter. Es gibt keine Quest, für die du zurücklaufen musst.</p>
+<div id="letter"></div>
+
+<h2><span class="no">3</span>Beispielszene: Ansel gibt dir den Namen</h2>
+<p class="lead">So würde eine Szene laufen: Die Kamera fährt heran, Figuren zeigen Ausrufe, Text mit Pausen, Farbe und Zittern, eine Wahl, dann kommt Kiro ins Bild. Während der Szene kannst du dich nicht bewegen. <b>Tippen</b> oder <b>Leertaste</b> bringt den Text weiter.<br>
+„Mix“ ist meine Empfehlung: Die Pergament- oder Klassik-Box ist der Standard, die Bühne nur für große Momente, Sprechblasen für Nebenbei-Sätze ohne Bewegungssperre.</p>
+<div class="panel">
+ <div class="row" id="sstyle"></div>
+ <canvas class="sc" id="scene" width="960" height="440"></canvas>
+ <div class="row"><button class="btn" id="play">▶ Szene abspielen</button><span style="color:var(--mu);font-size:13px" id="sstate"></span></div>
+</div>
+<h3>So schreibe ich Szenen (Skript)</h3>
+<p class="lead">Jede Szene ist eine Liste aus Schritten: <code>sagt</code>, <code>läuft</code>, <code>Kamera</code>, <code>Ausruf</code>, <code>Wahl</code>, <code>wackelt</code>, <code>Blitz</code>, <code>Bühne</code>. Im Text: <code>[g]…[/g]</code> hebt hervor, <code>[s]…[/s]</code> zittert, <code>[w]…[/w]</code> wellt, <code>|</code> ist eine Pause. So kann ich Hunderte Szenen schreiben, ohne für jede Code zu bauen.</p>
+<pre id="script"></pre>
+
+<h2><span class="no">4</span>Bausteine der Szenen</h2>
+<div id="feats"></div>
+</main>
+<button class="btn on" id="exp">Ergebnis kopieren</button>
+<script>
+'use strict';
+const W=960,H=440,P=3;
+const IMG={};
+function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src})}
+const FONT='PixelFont, monospace';
+
+const SPK={
+ ansel:{n:'Ältester Ansel',c:'#e0a943',img:'npc',ox:0,oy:0,head:[546,189]},
+ brix:{n:'Brix',c:'#6fb7ff',img:'brix',ox:0,oy:0,head:[489,199]},
+ kiro:{n:'Kiro',c:'#b07cf0',img:'kiro',ox:0,oy:0,head:null},
+ jorin:{n:'Jorin',c:'#d97a4a',img:'npc',ox:128,oy:64,head:[468,176]}
+};
+
+function cut(ctx,x,y,w,h,c,col){ctx.fillStyle=col;for(let k=0;k<=c;k++)ctx.fillRect(x+(c-k)*P,y+k*P,w-2*(c-k)*P,h-2*k*P)}
+function box(ctx,x,y,w,h,o){if(o.shadow)cut(ctx,x+P,y+P*2,w,h,2,'rgba(0,0,0,.45)');cut(ctx,x,y,w,h,2,o.out);if(o.inner)cut(ctx,x+P,y+P,w-2*P,h-2*P,2,o.inner);const i=o.inner?2:1;cut(ctx,x+i*P,y+i*P,w-2*i*P,h-2*i*P,1,o.fill)}
+
+function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return((n^(n>>>15))>>>0)/4294967296}
+function parchment(ctx,x,y,w,h,seed){
+ const cols=Math.ceil(w/P);
+ const tp=[],bt=[];for(let i=0;i<cols;i++){tp.push(Math.floor(hash(seed+i*7)*2.2+hash(seed+((i/5)|0))*1.6));bt.push(Math.floor(hash(seed+999+i*5)*2.2+hash(seed+77+((i/4)|0))*1.6))}
+ ctx.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<cols;i++)ctx.fillRect(x+i*P+P,y+tp[i]*P+2*P,P,h-(tp[i]+bt[i])*P);
+ ctx.fillStyle='#8c6a3e';for(let i=0;i<cols;i++)ctx.fillRect(x+i*P,y+tp[i]*P-P,P,h-(tp[i]+bt[i])*P+2*P);
+ ctx.fillStyle='#efe0bb';for(let i=0;i<cols;i++)ctx.fillRect(x+i*P,y+tp[i]*P,P,h-(tp[i]+bt[i])*P);
+ ctx.fillStyle='#e3cfa2';for(let i=0;i<cols;i++){ctx.fillRect(x+i*P,y+tp[i]*P,P,P*2);ctx.fillRect(x+i*P,y+h-bt[i]*P-P*3,P,P*3)}
+ ctx.fillStyle='#d8c08e';ctx.fillRect(x,y+4*P,P,h-8*P);ctx.fillRect(x+w-P,y+4*P,P,h-8*P);
+}
+function stroke(ctx,x,y,w,h,col,seed){
+ const cols=Math.ceil(w/P);
+ for(let i=0;i<cols;i++){const e=Math.min(i,cols-1-i);const tr=e<3?(3-e):0;const a=Math.floor(hash(seed+i)*1.5);ctx.fillStyle=col;ctx.fillRect(x+i*P,y+(tr+a)*P,P,h-(2*tr+a+Math.floor(hash(seed+50+i)*1.5))*P)}
+ ctx.fillStyle='rgba(255,255,255,.22)';for(let i=4;i<cols-4;i++)if(hash(seed+300+i)>.35)ctx.fillRect(x+i*P,y+2*P,P,P);
+}
+
+function parse(t){const o=[];let g=0,s=0,w=0;for(let i=0;i<t.length;i++){if(t[i]==='['){const e=t.indexOf(']',i);const tag=t.slice(i+1,e);if(tag==='g')g=1;else if(tag==='/g')g=0;else if(tag==='s')s=1;else if(tag==='/s')s=0;else if(tag==='w')w=1;else if(tag==='/w')w=0;i=e;continue}if(t[i]==='|'){o.push({pause:1});continue}o.push({ch:t[i],g,s,w})}return o}
+function layout(ctx,tok,maxW,lh){
+ const out=[];let x=0,y=0;const words=[];let cur=[];
+ for(const t of tok){if(t.pause){cur.push(t);continue}if(t.ch===' '){cur.push(t);words.push(cur);cur=[];continue}cur.push(t)}if(cur.length)words.push(cur);
+ for(const wd of words){const ww=wd.reduce((a,t)=>a+(t.pause||t.ch===' '?0:ctx.measureText(t.ch).width),0);if(x>0&&x+ww>maxW){x=0;y+=lh}
+  for(const t of wd){if(t.pause){out.push({pause:1});continue}const cw=ctx.measureText(t.ch).width;out.push({...t,x,y});x+=cw}}
+ let tm=0;for(const c of out){c.t=tm;if(c.pause){tm+=.45;continue}tm+=1/45;if(c.ch===','||c.ch==='—')tm+=.15;if('.!?…'.includes(c.ch))tm+=.28}
+ return {chars:out,dur:tm,h:y+lh};
+}
+function drawText(ctx,L,x,y,el,col,acc,now,big){
+ for(const c of L.chars){if(c.pause||c.t>el)continue;let dx=0,dy=0;
+  if(c.s){dx=(hash((now*30|0)+c.x)*2-1)*2;dy=(hash((now*30|0)+c.x+9)*2-1)*2}
+  if(c.w)dy=Math.round(Math.sin(now*6+c.x*.06)*2);
+  ctx.fillStyle=c.g?acc:col;ctx.fillText(c.ch,Math.round(x+c.x+dx),Math.round(y+c.y+dy))}
+}
+function textDone(L,el){return el>=L.dur}
+
+function portrait(ctx,id,x,y,w,h,dim,talk){const s=SPK[id],im=IMG[s.img];if(!im)return;const bigc=w>=200;const sx=s.ox+(bigc?4:11),sy=s.oy+(bigc?0:1),sw=bigc?56:42,sh=bigc?48:42;
+ ctx.save();ctx.imageSmoothingEnabled=false;if(dim)ctx.filter='brightness(42%) saturate(60%)';const b=talk?(Math.floor(performance.now()/140)%2)*(bigc?4:2):0;
+ if(!bigc){ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}ctx.drawImage(im,sx,sy,sw,sh,x,y+b,w,h);ctx.restore()}
+
+const EM={'!':['..#..','..#..','..#..','..#..','.....','..#..'],'?':['.###.','#...#','...#.','..#..','.....','..#..'],'…':['.....','.....','.....','.....','.....','#.#.#'],'♪':['..##.','..#.#','..#..','..#..','###..','##...'],
+ drop:['..#..','.###.','#####','#####','.###.','.....']};
+function emote(ctx,sx,sy,k,age){
+ const pop=Math.min(1,age*6),bob=Math.round(Math.sin(age*5)*1.5);const bw=11*P,bh=10*P;const x=Math.round(sx-bw/2),y=Math.round(sy-bh-4*P-(1-pop)*8+bob);
+ if(k==='drop'){const m=EM.drop;for(let r=0;r<m.length;r++)for(let c=0;c<5;c++)if(m[r][c]==='#'){ctx.fillStyle=r<2?'#cfefff':'#58b6ff';ctx.fillRect(sx+12+c*P,sy-6*P+r*P+Math.round(age*8)%6,P,P)}return}
+ cut(ctx,x,y,bw,bh,1,'#1b1a2a');cut(ctx,x+P,y+P,bw-2*P,bh-2*P,1,'#fffaf0');ctx.fillStyle='#1b1a2a';ctx.fillRect(x+bw/2-P,y+bh,P*2,P);ctx.fillRect(x+bw/2-P/2|0,y+bh+P,P,P);
+ const m=EM[k];const col=k==='!'?'#e0453a':k==='♪'?'#3a7be0':'#1b1a2a';ctx.fillStyle=col;for(let r=0;r<6;r++)for(let c=0;c<5;c++)if(m[r][c]==='#')ctx.fillRect(x+3*P+c*P,y+2*P+r*P,P,P);
+}
+function arrow(ctx,x,y,now,col){const b=Math.round(Math.sin(now*6)*2);ctx.fillStyle=col;ctx.fillRect(x,y+b,4*P,P);ctx.fillRect(x+P,y+P+b,2*P,P)}
+function cursor(ctx,x,y,col){ctx.fillStyle=col;ctx.fillRect(x,y,P,4*P);ctx.fillRect(x+P,y+P,P,2*P)}
+
+const STY={
+ A:{name:'A · Pergament',sub:'Die Welt ist gemalt: ein gerissenes Pergament, der Name als Pinselstrich, das Porträt als kleines Gemälde im Holzrahmen.',
+  pro:['Passt genau zur Geschichte (Maler, Farbe, Skizze)','Unverwechselbar, sieht nach keinem anderen Spiel aus','Dunkle Schrift auf hellem Grund ist gut lesbar'],
+  con:['Hell: in Höhlen und nachts sehr auffällig','Mehr Zeichenarbeit (Ränder, Rahmen)']},
+ B:{name:'B · Klassik',sub:'Klar und vertraut wie in den 2D-Pokémon-Spielen, aber eigen: cremefarbene Box, Rand in der Farbe der sprechenden Figur, Namensschild als Reiter.',
+  pro:['Am schnellsten lesbar, auch auf kleinem Handy','Die Randfarbe zeigt sofort, wer spricht','Wenig Aufwand, passt zu allen Orten'],
+  con:['Weniger eigen, eher „bekannt“','Erzählt nichts über die gemalte Welt']},
+ C:{name:'C · Bühne',sub:'Für große Momente: schwarze Balken oben und unten, große Brustbilder links und rechts, wer nicht spricht, wird dunkler.',
+  pro:['Fühlt sich wie ein wichtiger Moment an','Zwei Figuren im Gespräch sind klar zu sehen','Zeigt große Porträts mit Gefühlen'],
+  con:['Verdeckt viel vom Spielbild','Braucht große Porträts (eigene Zeichnungen)','Nur für wenige Szenen sinnvoll']},
+ D:{name:'D · Sprechblasen',sub:'Kurze Sätze direkt über den Figuren, ohne Bewegungssperre. Für Leute im Dorf, Gefährten unterwegs und Rufe im Kampf.',
+  pro:['Die Welt redet, während du weiterläufst','Man sieht genau, wer spricht','Ideal für Tausende kleine Sätze (N3)'],
+  con:['Nur für kurze Sätze','Bei vielen Figuren kann es voll werden']}
+};
+
+const DEMO={
+ line:{spk:'ansel',t:'Na sieh mal einer an! Du bist ja [g]wach[/g].| Wir haben dich am Waldrand gefunden. Mitten in einem Fleck Farbe.'},
+ choice:{spk:'ansel',t:'Na, Junge? Wie fühlst du dich?',ch:['Wer bin ich?','Farbe …?','(schweigen)']},
+ shout:{spk:'kiro',t:'[s]Ha![/s] Der Alte hat Besuch?| Egal. Das Herz hier gehört jetzt dem [g]Meister[/g]!',other:'ansel'}
+};
+
+function worldCam(cam){const z=cam.z;let sx=cam.x-W/2/z,sy=cam.y-H/2/z;sx=Math.max(0,Math.min(W-W/z,sx));sy=Math.max(0,Math.min(H-H/z,sy));return{sx,sy,z}}
+function drawWorld(ctx,cam){ctx.imageSmoothingEnabled=false;const c=worldCam(cam);if(IMG.bg)ctx.drawImage(IMG.bg,c.sx,c.sy,W/c.z,H/c.z,0,0,W,H);return c}
+function toScr(c,wx,wy){return[(wx-c.sx)*c.z,(wy-c.sy)*c.z]}
+function drawActor(ctx,c,a,now){const im=IMG[a.img||'npc'];if(!im)return;const s=.62*c.z,w=64*s,h=64*s;const [x,y]=toScr(c,a.x,a.y);const b=a.walk?Math.abs(Math.sin(now*12))*2*c.z:0;ctx.save();ctx.imageSmoothingEnabled=true;if(a.flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(im,a.sx,a.sy,64,64,-w/2,y-h-b,w,h)}else ctx.drawImage(im,a.sx,a.sy,64,64,x-w/2,y-h-b,w,h);ctx.restore()}
+
+function renderBox(ctx,sty,st,now){
+ const s=SPK[st.spk],el=now-st.t0,tk=!!(st.L&&!textDone(st.L,el));
+ if(sty==='A'||sty==='B'){
+  const bx=120,bh=124,by=H-12-bh,bw=720;
+  if(sty==='A'){parchment(ctx,bx,by,bw,bh,7);
+   ctx.fillStyle='#5a3b1e';ctx.fillRect(bx+14,by+16,96,96);ctx.fillStyle='#c79a4a';ctx.fillRect(bx+17,by+19,90,90);ctx.fillStyle='#e8d5a8';ctx.fillRect(bx+20,by+22,84,84);ctx.fillStyle='#dcc394';ctx.fillRect(bx+20,by+70,84,36);portrait(ctx,st.spk,bx+20,by+22,84,84,false,tk);
+   ctx.fillStyle='#d9c393';ctx.fillRect(bx+120,by+bh-14,bw-150,P);
+   stroke(ctx,bx+120,by-18,Math.max(150,s.n.length*12+40),30,s.c,s.n.length);ctx.font='18px '+FONT;ctx.fillStyle='rgba(40,20,10,.55)';ctx.fillText(s.n,bx+142,by+5);ctx.fillStyle='#fff8e6';ctx.fillText(s.n,bx+140,by+3);
+  } else {box(ctx,bx,by,bw,bh,{out:'#1d1b2a',inner:s.c,fill:'#fbf6e6',shadow:1});
+   ctx.fillStyle='#e9e0c8';ctx.fillRect(bx+14,by+16,90,90);portrait(ctx,st.spk,bx+17,by+19,84,84,false,tk);
+   ctx.font='18px '+FONT;const nw=ctx.measureText(s.n).width+28;box(ctx,bx+116,by-26,nw,32,{out:'#1d1b2a',fill:s.c});ctx.fillStyle='#fff';ctx.fillText(s.n,bx+130,by-5);
+  }
+  ctx.font='21px '+FONT;if(!st.L)st.L=layout(ctx,parse(st.text),bw-150,27);
+  drawText(ctx,st.L,bx+124,by+40,el,sty==='A'?'#3b2a17':'#1d1b2a',sty==='A'?'#a0461e':s.c==='#e0a943'?'#b06d10':s.c,now);
+  if(textDone(st.L,el)&&!st.ch)arrow(ctx,bx+bw-30,by+bh-22,now,sty==='A'?'#7a4a1e':'#1d1b2a');
+  if(st.ch&&textDone(st.L,el)){ctx.font='19px '+FONT;const cw=230,chh=st.ch.length*32+24,cx=W-12-cw,cy=by-14-chh;
+   if(sty==='A')parchment(ctx,cx,cy,cw,chh,31);else box(ctx,cx,cy,cw,chh,{out:'#1d1b2a',inner:'#6fb7ff',fill:'#fbf6e6',shadow:1});
+   st.hit=[];st.ch.forEach((o,i)=>{const oy=cy+16+i*32;ctx.fillStyle=i===st.sel?(sty==='A'?'#a0461e':'#2257a8'):'#2b2433';ctx.fillText(o,cx+38,oy+20);if(i===st.sel)cursor(ctx,cx+18,oy+6,ctx.fillStyle);st.hit.push([cx,oy,cw,32])})}
+ }
+ if(sty==='C'){
+  const lb=Math.min(1,(now-(st.lb0||st.t0))*4);const tb=40*lb,bb=126*lb;
+  const right=st.spk==='kiro';const other=st.other;
+  if(other){portrait(ctx,other,right?20:W-20-224,H-bb-166,224,192,true)}
+  portrait(ctx,st.spk,right?W-20-224:20,H-bb-166+Math.round((1-lb)*40),224,192,false,tk&&lb>=1);
+  ctx.fillStyle='#07070b';ctx.fillRect(0,0,W,tb);ctx.fillRect(0,H-bb,W,bb);
+  ctx.fillStyle=s.c;ctx.fillRect(0,H-bb,W,P);
+  if(lb>=1&&st.cap){ctx.font='14px '+FONT;ctx.fillStyle='#e0a943';const cw=ctx.measureText(st.cap).width;ctx.fillText(st.cap,W/2-cw/2,26);ctx.fillRect(W/2-cw/2-30,20,18,P);ctx.fillRect(W/2+cw/2+12,20,18,P)}
+  if(lb>=1){const tx=right?40:290,mw=W-290-40;ctx.font='17px '+FONT;ctx.fillStyle=s.c;ctx.fillText(s.n.toUpperCase(),tx,H-bb+30);
+   ctx.font='21px '+FONT;if(!st.L)st.L=layout(ctx,parse(st.text),mw,27);drawText(ctx,st.L,tx,H-bb+62,el-.25,'#f3ecdc',s.c,now);
+   if(textDone(st.L,el-.25)&&!st.ch)arrow(ctx,right?tx+mw-10:W-40,H-24,now,'#f3ecdc');
+   if(st.ch&&textDone(st.L,el-.25)){ctx.font='19px '+FONT;st.hit=[];st.ch.forEach((o,i)=>{const ox=tx+i*210,oy=H-34;ctx.fillStyle=i===st.sel?s.c:'#9d97a8';ctx.fillText(o,ox+16,oy);if(i===st.sel)cursor(ctx,ox,oy-15,s.c);st.hit.push([ox,oy-24,200,32])})}}
+ }
+ if(sty==='D'){
+  const c=st.cam,hp=s.head;let hx=W/2,hy=H/2;if(st.headScr)[hx,hy]=st.headScr;else if(hp&&c)[hx,hy]=toScr(c,hp[0],hp[1]);
+  ctx.font='17px '+FONT;if(!st.L)st.L=layout(ctx,parse(st.text),300,22);
+  let bw=Math.min(328,Math.max(...st.L.chars.filter(q=>!q.pause).map(q=>q.x),60)+34);let bh=st.L.h+20;if(st.ch)bh+=st.ch.length*24+6;
+  let x=Math.round(st.side==='left'?hx-bw+36:st.side==='right'?hx-36:hx-bw/2),y=Math.round(hy-bh-30);x=Math.max(8,Math.min(W-bw-8,x));y=Math.max(8,y);
+  box(ctx,x,y,bw,bh,{out:'#1b1a2a',fill:'#fffaf0',shadow:1});ctx.fillStyle='#1b1a2a';for(let k=0;k<4;k++)ctx.fillRect(Math.round(hx)-(3-k)*P,y+bh+k*P-P,(3-k)*2*P||P,P);ctx.fillStyle='#fffaf0';for(let k=0;k<3;k++)ctx.fillRect(Math.round(hx)-(2-k)*P,y+bh+k*P-P,(2-k)*2*P||P,P);
+  ctx.fillStyle=s.c;ctx.fillRect(x+2*P,y+2*P,P*2,bh-4*P);
+  drawText(ctx,st.L,x+20,y+24,el,'#1d1b2a',s.c==='#e0a943'?'#b06d10':s.c,now);
+  if(st.ch&&textDone(st.L,el)){st.hit=[];st.ch.forEach((o,i)=>{const oy=y+st.L.h+22+i*24;ctx.fillStyle=i===st.sel?'#2257a8':'#3a3346';ctx.fillText(o,x+36,oy+12);if(i===st.sel)cursor(ctx,x+22,oy,ctx.fillStyle);st.hit.push([x,oy-8,bw,24])})}
+ }
+}
+
+const store=JSON.parse(localStorage.bc_pocket_szenen_v1||'{}');function save(){localStorage.bc_pocket_szenen_v1=JSON.stringify(store)}
+function voteUI(id,label){const d=document.createElement('div');d.className='vote';const v=store[id]||(store[id]={});
+ const g=document.createElement('button'),c=document.createElement('button'),n=document.createElement('input');g.className='btn g';c.className='btn c';g.textContent='Gut';c.textContent='Ändern';n.placeholder='Anmerkung zu '+label+' …';n.value=v.n||'';
+ const upd=()=>{g.classList.toggle('on',v.v==='g');c.classList.toggle('on',v.v==='c')};g.onclick=()=>{v.v=v.v==='g'?'':'g';upd();save()};c.onclick=()=>{v.v=v.v==='c'?'':'c';upd();save()};n.oninput=()=>{v.n=n.value;save()};upd();
+ const s=document.createElement('b');s.style.fontFamily='PixelFont';s.textContent=label;d.append(s,g,c,n);return d}
+
+const previews=[];
+function mkVariant(k){const S=STY[k];const p=document.createElement('div');p.className='panel';
+ p.innerHTML=`<h3>${S.name}${k==='A'||k==='B'?'<span class="tag">Standard-Kandidat</span>':''}</h3><p class="lead" style="margin:0 0 8px">${S.sub}</p>`;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.className='sc';const row=document.createElement('div');row.className='row';
+ const pv={k,cv,ctx:cv.getContext('2d'),mode:'line',st:null};
+ const modes=[['line','Zeile'],['choice','Wahl'],['shout','Ausruf']];
+ for(const [m,l] of modes){const b=document.createElement('button');b.className='btn'+(m==='line'?' on':'');b.textContent=l;b.onclick=()=>{pv.mode=m;pv.st=null;row.querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on')};row.append(b)}
+ const pc=document.createElement('div');pc.className='pc';pc.innerHTML=`<div class="pro"><b>Stärken</b><ul>${S.pro.map(x=>'<li>'+x+'</li>').join('')}</ul></div><div class="con"><b>Schwächen</b><ul>${S.con.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+ cv.onclick=()=>{pv.st=null};
+ p.append(cv,row,pc,voteUI('T'+k,'Textbox '+S.name));document.getElementById('variants').append(p);previews.push(pv)}
+
+function drawPreview(pv,now){const ctx=pv.ctx;const cam=pv.k==='C'?{x:520,y:205,z:2}:{x:515,y:215,z:2};
+ if(!pv.st){const d=DEMO[pv.mode];pv.st={spk:d.spk,text:d.t,ch:d.ch,sel:0,t0:now,lb0:now,other:d.other,cam:null,cap:'PROLOG · DER RISS IM BILD'}}
+ const c=drawWorld(ctx,cam);pv.st.cam=c;
+ if(pv.mode==='shout'){drawActor(ctx,c,{img:'kiro',x:585,y:226,sx:0,sy:0,flip:1},now);if(pv.k!=='C')emote(ctx,...toScr(c,546,189),'!',now-pv.st.t0)}
+ if(pv.mode==='shout'&&pv.k==='D')pv.st.headScr=toScr(c,585,196);
+ if(pv.k==='D'&&!pv.st.dfix){pv.st.dfix=1;if(pv.mode==='choice'){pv.st.spk='brix';pv.st.text='Was sag ich bloß …';pv.st.side='left'}else if(pv.mode==='line'){pv.st.text='Na, Junge? Endlich [g]wach[/g]?';pv.st.side='right'}else{pv.st.text='[s]Ha![/s] Das Herz gehört dem [g]Meister[/g]!'}}
+ renderBox(ctx,pv.k,pv.st,now);
+ if(pv.k==='D'&&pv.mode==='line'){const st2=pv.st2||(pv.st2={spk:'jorin',text:'Der Alte redet wieder mit Fremden …',t0:now+1.2,cam:c,side:'left'});st2.cam=c;if(now>st2.t0)renderBox(ctx,'D',st2,now)}else pv.st2=null;
+ if(now-pv.st.t0>9){pv.st=null;pv.st2=null}
+}
+
+function pips(ctx,bx,by,now,q){const B=['....##..','...####.','.##.##..','########','.######.','..####..','..#..#..'];const cols=['#e0a943','#6fb7ff','#e06a5a','#79c05f'];
+ for(let r=0;r<7;r++)for(let c=0;c<8;c++)if(B[r][c]==='#'){ctx.fillStyle=(r===3&&(c===0||c===7))?(Math.sin(now*20)>0?'#3a3240':'#5a5060'):(r===2&&c===4)?'#1b1a2a':cols[(r*3+c)%4];ctx.fillRect(bx+c*q,by+r*q,q,q)}}
+function drawLetter(ctx,now,t0){const el=now-t0;drawWorld(ctx,{x:500,y:220,z:1});
+ const fly=Math.min(1,el/1.2);const bx=Math.round(900-fly*380),by=Math.round(40+Math.sin(fly*Math.PI)*-30+fly*70);
+ const open=Math.max(0,Math.min(1,(el-1.3)*3));
+ if(open<1){pips(ctx,bx,by,now,P*2);ctx.fillStyle='#efe0bb';ctx.fillRect(bx+4,by+14*P+2,20,12);}
+ if(open>0){const w=Math.round(560*open),h=300;const x=(W-w)/2|0,y=(H-h)/2|0;parchment(ctx,x,y,w,h,101);
+  if(open>=1){ctx.font='17px '+FONT;ctx.fillStyle='#8c6a3e';ctx.fillText('Lichtungshain, am Abend',x+30,y+34);
+   const L=layout(ctx,parse('Brix,| ein freundlicher Herr war hier. Er hat das Schuldach geflickt und nach dir gefragt.| Er wusste, wie du heißt.| [g]Ich habe es ihm nicht gesagt.[/g]|| Iss genug. Pips frisst übrigens alles, aber keine Rosinen.'),w-60,25);
+   ctx.font='19px '+FONT;drawText(ctx,L,x+30,y+72,el-1.7,'#3b2a17','#a0461e',now);
+   ctx.font='17px '+FONT;ctx.fillStyle='#3b2a17';if(textDone(L,el-1.7)){ctx.fillText('– Ansel',x+w-150,y+h-26);pips(ctx,x+w-62,y+h-48,0,P)}
+   ctx.fillStyle='#a3322a';cut(ctx,x+24,y+h-46,8*P,8*P,1,'#a3322a');ctx.fillStyle='#c8483c';ctx.fillRect(x+24+2*P,y+h-46+2*P,3*P,P);ctx.fillRect(x+24+2*P,y+h-46+3*P,P,2*P)}}
+ if(el>12)return 1}
+
+const SCENE=[
+ {cam:{x:510,y:208,z:2},t:1.4,note:'Kamera fährt heran'},
+ {emote:'ansel',e:'!'},
+ {wait:.6},
+ {say:'ansel',t:'Na sieh mal einer an! Du bist ja [g]wach[/g].'},
+ {say:'ansel',t:'Wir haben dich am Waldrand gefunden. Mitten in einem Fleck Farbe.| Nass.| Als hätte jemand gerade erst den Pinsel weggelegt.'},
+ {emote:'brix',e:'?'},
+ {choice:['Wer bin ich?','Farbe …?','(schweigen)'],key:'c1'},
+ {say:'ansel',if:0,t:'Wenn ich das wüsste, Junge.| Aber du bist hier. Das ist schon mal ein Anfang.'},
+ {say:'ansel',if:1,t:'Blau, Grün, ein bisschen Gold.| Ich hab so was noch nie gesehen. Und ich hab [w]viel[/w] gesehen.'},
+ {say:'ansel',if:2,t:'Schon gut. Reden wird überschätzt.| Mein Hund hat auch nie geredet.'},
+ {say:'ansel',t:'Einen Namen brauchst du trotzdem.| Ich hatte mal einen Hund, der hieß [g]Brix[/g].| Der hat genauso geguckt.'},
+ {emote:'brix',e:'drop'},
+ {say:'brix',t:'…[g]Brix[/g].| Na gut.| Brix.'},
+ {bark:'jorin',t:'Brix? Wie der Hund? Ha!'},
+ {shake:.5},
+ {emote:'ansel',e:'!'},{emote:'brix',e:'!'},
+ {stage:1},
+ {walk:'kiro',path:[[500,340],[500,262],[588,228]],speed:70,note:'Kiro kommt über den Weg'},
+ {say:'kiro',big:1,other:'ansel',t:'[s]Ha![/s] Der Alte hat Besuch?| Egal. Das Herz hier gehört jetzt dem [g]Meister[/g]!'},
+ {say:'ansel',big:1,other:'kiro',t:'Junge …| geh da weg.| [s]Sofort.[/s]'},
+ {flash:1},
+ {end:'… weiter im Spiel: Duell 1 gegen Kiro'}
+];
+function fmtScript(){return 'szene("prolog_name", [\n'+SCENE.map(s=>'  '+JSON.stringify(s).replace(/"(\w+)":/g,'$1: ')).join(',\n')+'\n]);'}
+
+let SC=null,sceneStyle='Mix';
+function sceneStart(){SC={i:-1,t0:performance.now()/1000,cam:{x:500,y:220,z:1},emotes:{},actors:{},stage:0,shake:0,flash:0,choice:{},box:null,bark:null};next()}
+function styleFor(step){if(sceneStyle!=='Mix')return sceneStyle;if(step.big)return 'C';return 'A'}
+function next(){const now=performance.now()/1000;for(;;){SC.i++;const s=SCENE[SC.i];if(!s){SC.done=1;return}
+ if(s.if!==undefined&&SC.choice.c1!==s.if)continue;SC.cur=s;SC.ts=now;SC.box=null;
+ if(s.cam){SC.camFrom={...SC.cam};return}
+ if(s.emote){SC.emotes[s.emote]={e:s.e,t:now};continue}
+ if(s.wait)return;
+ if(s.say){SC.box={spk:s.say,text:s.t,t0:now,lb0:SC.stage?SC.stageT:now,other:s.other,cap:'PROLOG · DER RISS IM BILD'};return}
+ if(s.choice){SC.box={spk:'brix',text:'…',t0:now-5,ch:s.choice,sel:0,key:s.key};return}
+ if(s.bark){SC.bark={spk:s.bark,text:s.t,t0:now};continue}
+ if(s.shake){SC.shake=now+s.shake;continue}
+ if(s.stage){SC.stage=1;SC.stageT=now;continue}
+ if(s.walk){const p=s.path;let len=0;for(let k=1;k<p.length;k++)len+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);s.t=len/s.speed;SC.actors[s.walk]={img:'kiro',x:p[0][0],y:p[0][1],sx:0,sy:0,flip:0,walk:1};return}
+ if(s.flash){SC.flash=now;return}
+ if(s.end)return}}
+function sceneTap(e){if(!SC||SC.done){return}const now=performance.now()/1000,s=SC.cur;
+ if(s.say||s.choice){const b=SC.box;if(b.ch&&b.hit&&e){const r=e.target.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;const k=b.hit.findIndex(h=>mx>=h[0]&&mx<=h[0]+h[2]&&my>=h[1]&&my<=h[1]+h[3]);if(k>=0){SC.choice[b.key]=k;next()}return}
+  if(b.ch){SC.choice[b.key]=b.sel;next();return}
+  if(b.L&&!textDone(b.L,now-b.t0-(styleFor(s)==='C'?.25:0))){b.t0=now-99;return}next()}
+ else if(s.end){sceneStart()}}
+function drawScene(ctx,now){
+ if(!SC){drawWorld(ctx,{x:500,y:220,z:1});ctx.font='24px '+FONT;ctx.fillStyle='#fff';ctx.fillText('▶ Szene abspielen',W/2-110,H/2);return}
+ const s=SC.cur||{},el=now-SC.ts;
+ if(s.cam){const k=Math.min(1,el/s.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;SC.cam={x:SC.camFrom.x+(s.cam.x-SC.camFrom.x)*e,y:SC.camFrom.y+(s.cam.y-SC.camFrom.y)*e,z:SC.camFrom.z+(s.cam.z-SC.camFrom.z)*e};if(k>=1){next()}}
+ if(s.wait&&el>=s.wait)next();
+ if(s.walk){const a=SC.actors[s.walk],p=s.path;let d=Math.min(el*s.speed,1e9),k=1;for(;k<p.length;k++){const L=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(d<=L){const t=d/L;a.x=p[k-1][0]+(p[k][0]-p[k-1][0])*t;a.y=p[k-1][1]+(p[k][1]-p[k-1][1])*t;a.flip=p[k][0]<p[k-1][0]?1:0;break}d-=L}
+  if(k>=p.length){a.x=p[p.length-1][0];a.y=p[p.length-1][1];a.walk=0;a.flip=1;next()}}
+ if(s.flash&&el>.5)next();
+ ctx.save();if(now<SC.shake)ctx.translate((Math.random()*2-1)*6|0,(Math.random()*2-1)*6|0);
+ const c=drawWorld(ctx,SC.cam);for(const k in SC.actors)drawActor(ctx,c,SC.actors[k],now);
+ const sty=s.say?styleFor(s):s.choice?(sceneStyle==='Mix'?'A':sceneStyle):null;
+ for(const k in SC.emotes){const m=SC.emotes[k],age=now-m.t;if(age>2.2)continue;if(sty==='C')continue;const hp=SPK[k].head;emote(ctx,...toScr(c,hp[0],hp[1]),m.e,age)}
+ if(SC.bark&&now-SC.bark.t0<3){SC.bark.cam=c;renderBox(ctx,'D',SC.bark,now)}
+ if(SC.box&&sty){SC.box.cam=c;if(sty==='D'&&SC.cur.say==='kiro')SC.box.headScr=toScr(c,SC.actors.kiro?SC.actors.kiro.x:588,196);renderBox(ctx,sty,SC.box,now)}
+ if(SC.stage&&sty!=='C'){const lb=Math.min(1,(now-SC.stageT)*4);ctx.fillStyle='#07070b';ctx.fillRect(0,0,W,Math.round(40*lb));ctx.fillRect(0,H-Math.round(40*lb),W,Math.round(40*lb))}
+ if(s.flash){const k=el/.5;if(k<.25){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}else{ctx.fillStyle='#fff';for(let y=0;y<H;y+=6)for(let x=(y/6&1)*6;x<W;x+=12)if(hash(x*31+y)>k)ctx.fillRect(x,y,6,6)}}
+ if(s.end){ctx.fillStyle='rgba(7,7,11,.82)';ctx.fillRect(0,0,W,H);ctx.font='22px '+FONT;ctx.fillStyle='#e0a943';ctx.fillText(s.end,W/2-ctx.measureText(s.end).width/2,H/2);ctx.font='16px '+FONT;ctx.fillStyle='#a49f93';ctx.fillText('Tippen: noch einmal',W/2-80,H/2+34)}
+ ctx.restore();
+ document.getElementById('sstate').textContent=SC.done?'':'Schritt '+(SC.i+1)+' von '+SCENE.length+(s.note?' · '+s.note:'');
+}
+
+const FEATS=[
+ ['S1','Kamera fährt heran','Bei Szenen zoomt die Kamera auf doppelte Größe und zentriert die Figuren. So sieht man Gesichter und Gesten.'],
+ ['S2','Ausrufe über Köpfen','!, ?, …, ♪ und Schweißtropfen als kleine Pixel-Blasen, die aufploppen und wippen.'],
+ ['S3','Text mit Leben','Pausen an Satzzeichen, hervorgehobene Wörter, zitternde Schreie, wellige Wörter. Tippen zeigt den Satz sofort ganz.'],
+ ['S4','Wahl-Kasten','Zwei bis drei Antworten, die den Ton ändern, selten die Handlung. Antippen wählt direkt.'],
+ ['S5','Mix-Regel','Standard-Box (A oder B) für Gespräche, Bühne (C) nur für große Story-Momente, Sprechblasen (D) für Nebenbei-Sätze ohne Bewegungssperre.'],
+ ['S6','Szenen als Skript','Jede Szene ist eine kurze Liste von Schritten (siehe oben). Das macht Tausende Dialoge machbar.']
+];
+function mkFeats(){const r=document.getElementById('feats');for(const [id,t,d] of FEATS){const p=document.createElement('div');p.className='panel';p.innerHTML=`<h3>${id} · ${t}</h3><p class="lead" style="margin:0">${d}</p>`;p.append(voteUI(id,id+' '+t));r.append(p)}
+ const p=document.createElement('div');p.className='panel';p.innerHTML='<h3>Welche Standard-Box?</h3>';const row=document.createElement('div');row.className='row';const v=store.STD||(store.STD={});
+ for(const o of ['A · Pergament','B · Klassik','Beide (Pergament für Story, Klassik für Händler & Menüs)']){const b=document.createElement('button');b.className='btn'+(v.v===o?' on':'');b.textContent=o;b.onclick=()=>{v.v=o;save();row.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b))};row.append(b)}
+ p.append(row);r.append(p)}
+
+window.__export=()=>{const L=['Szenen & Textboxen · Abstimmung'];const lab={TA:'Textbox A Pergament',TB:'Textbox B Klassik',TC:'Textbox C Bühne',TD:'Textbox D Sprechblasen',TE:'Briefe von Ansel'};for(const [id,t] of FEATS)lab[id]=id+' '+t;
+ for(const k of Object.keys(lab)){const v=store[k]||{};L.push(`${lab[k]}: ${v.v==='g'?'Gut':v.v==='c'?'Ändern':'—'}${v.n?' – '+v.n:''}`)}L.push('Standard-Box: '+((store.STD||{}).v||'—'));return L.join('\n')};
+document.getElementById('exp').onclick=async()=>{const t=__export();try{await navigator.clipboard.writeText(t);document.getElementById('exp').textContent='Kopiert ✓'}catch(e){prompt('Ergebnis:',t)}setTimeout(()=>document.getElementById('exp').textContent='Ergebnis kopieren',1500)};
+
+(async()=>{
+ await Promise.all([loadImg('bg','szenen_bg1.png'),loadImg('npc','../assets/sprites/npcs1.png'),loadImg('brix','../assets/sprites/hero_brix.png'),loadImg('kiro','npc_block2.png'),document.fonts.load('20px PixelFont')]);
+ for(const k of 'ABCD')mkVariant(k);
+ const lp=document.createElement('div');lp.className='panel';const lc=document.createElement('canvas');lc.width=W;lc.height=H;lc.className='sc';let lt0=performance.now()/1000;lc.onclick=()=>lt0=performance.now()/1000;
+ lp.append(lc,voteUI('TE','Briefe von Ansel'));document.getElementById('letter').append(lp);const lctx=lc.getContext('2d');
+ const ss=document.getElementById('sstyle');for(const o of ['Mix','A','B','C','D']){const b=document.createElement('button');b.className='btn'+(o==='Mix'?' on':'');b.textContent=o==='Mix'?'Mix (Empfehlung)':STY[o].name;b.onclick=()=>{sceneStyle=o;ss.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));if(SC&&SC.box)SC.box.L=null};ss.append(b)}
+ const sc=document.getElementById('scene'),sctx=sc.getContext('2d');
+ sc.onclick=e=>{if(!SC)sceneStart();else sceneTap(e)};document.getElementById('play').onclick=()=>sceneStart();
+ addEventListener('keydown',e=>{if(!SC||SC.done)return;const b=SC.box;if(b&&b.ch&&(e.key==='ArrowDown'||e.key==='ArrowRight')){b.sel=(b.sel+1)%b.ch.length;e.preventDefault()}else if(b&&b.ch&&(e.key==='ArrowUp'||e.key==='ArrowLeft')){b.sel=(b.sel+b.ch.length-1)%b.ch.length;e.preventDefault()}else if(e.key===' '||e.key==='Enter'){sceneTap(null);e.preventDefault()}});
+ sc.onmousemove=e=>{if(!SC||!SC.box||!SC.box.hit)return;const r=sc.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;const k=SC.box.hit.findIndex(h=>mx>=h[0]&&mx<=h[0]+h[2]&&my>=h[1]&&my<=h[1]+h[3]);if(k>=0)SC.box.sel=k};
+ for(const pv of previews)pv.cv.onmousemove=e=>{const st=pv.st;if(!st||!st.hit)return;const r=pv.cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;const k=st.hit.findIndex(h=>mx>=h[0]&&mx<=h[0]+h[2]&&my>=h[1]&&my<=h[1]+h[3]);if(k>=0)st.sel=k};
+ document.getElementById('script').textContent=fmtScript();
+ mkFeats();
+ const loop=()=>{const now=performance.now()/1000;for(const pv of previews){pv.ctx.save();drawPreview(pv,now);pv.ctx.restore()}if(drawLetter(lctx,now,lt0))lt0=now;drawScene(sctx,now);requestAnimationFrame(loop)};loop();
+})();
+</script></body></html>

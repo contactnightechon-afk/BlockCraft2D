@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Helden – Musterbogen 1.0</title>
+<style>
+body{background:#20263a;color:#e8ecff;font:14px system-ui,sans-serif;margin:16px}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:18px 0 6px;color:#ffd84e}
+.row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+canvas,img{image-rendering:pixelated;background:#5a9a4a;border:2px solid #10131f}
+.lab{font-size:12px;color:#aab3d8;margin-top:4px}
+</style></head><body>
+<h1>Helden 1.0 – eigene Pixel-Art (Würfelkopf, Spielgröße 32×44)</h1>
+<div class="lab">Links: bisheriger KI-Bogen so, wie das Spiel ihn zeigt (0,62 verkleinert, ×3). Rechts: neue Zeichnung 1:1, ×3. Darunter alle 16 Bilder ×4 und eine laufende Vorschau.</div>
+<div id="out"></div>
+<script type="module">
+import { heroSheet, drawHero, FW, FH } from '../js/heroart.js';
+const out = document.getElementById('out'), ids = ['brix', 'mira', 'volt', 'fern'], anims = [];
+{ // Übersicht: vorn, hinten, Seite, Schlag, Zauber, Sieg ×4
+  const cv = document.createElement('canvas'); cv.width = 6 * 34 * 4; cv.height = 4 * 46 * 4; const c = cv.getContext('2d'); c.fillStyle = '#5a9a4a'; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false; c.scale(4, 4);
+  ids.forEach((id, r) => [0, 4, 8, 12, 14, 15].forEach((cell, i) => drawHero(c, id, cell, 17 + i * 34, 44 + r * 46)));
+  const h = document.createElement('h2'); h.textContent = 'Übersicht: vorn · hinten · Seite · Schlag · Zauber · Sieg'; out.append(h, cv);
+}
+for (const id of ids) {
+  const h = document.createElement('h2'); h.textContent = id[0].toUpperCase() + id.slice(1); out.append(h);
+  const row = document.createElement('div'); row.className = 'row'; out.append(row);
+  // alt im Spielmaßstab
+  const old = document.createElement('canvas'); old.width = 4 * 40 * 3; old.height = 44 * 3; const oc = old.getContext('2d'); oc.imageSmoothingEnabled = true;
+  const im = new Image(); im.src = '../assets/sprites/hero_' + id + '.png'; im.onload = () => { [0, 4, 8, 12].forEach((c, i) => oc.drawImage(im, (c % 4) * 64, ((c / 4) | 0) * 64, 64, 64, i * 120 + 12, 0, 64 * 0.62 * 3, 64 * 0.62 * 3)); };
+  const nw = document.createElement('canvas'); nw.width = 4 * 40 * 3; nw.height = 44 * 3; const nc = nw.getContext('2d'); nc.imageSmoothingEnabled = false; nc.scale(3, 3);
+  [0, 4, 8, 12].forEach((c, i) => drawHero(nc, id, c, i * 40 + 20, FH - 2));
+  const a = document.createElement('div'); a.append(old); a.insertAdjacentHTML('beforeend', '<div class="lab">alt (KI)</div>');
+  const b = document.createElement('div'); b.append(nw); b.insertAdjacentHTML('beforeend', '<div class="lab">neu</div>');
+  row.append(a, b);
+  const all = document.createElement('canvas'); all.width = FW * 4 * 4; all.height = FH * 4 * 4; const ac = all.getContext('2d'); ac.imageSmoothingEnabled = false; ac.drawImage(heroSheet(id), 0, 0, all.width, all.height);
+  const d = document.createElement('div'); d.append(all); d.insertAdjacentHTML('beforeend', '<div class="lab">alle 16 Bilder ×4 (vorn, hinten, Seite, Schlag/Zauber/Sieg)</div>'); row.append(d);
+  const live = document.createElement('canvas'); live.width = 3 * 40 * 4; live.height = 48 * 4; const lc = live.getContext('2d'); lc.imageSmoothingEnabled = false;
+  const e = document.createElement('div'); e.append(live); e.insertAdjacentHTML('beforeend', '<div class="lab">läuft (×4)</div>'); row.append(e); anims.push([lc, id]);
+}
+let t = 0; (function loop() { t += 1 / 60; for (const [lc, id] of anims) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.fillStyle = '#5a9a4a'; lc.fillRect(0, 0, 480, 192); lc.setTransform(4, 0, 0, 4, 0, 0); const f = (t * 8 | 0) % 4; drawHero(lc, id, f, 20, 46); drawHero(lc, id, 4 + f, 60, 46); drawHero(lc, id, 8 + f, 100, 46); } requestAnimationFrame(loop); })();
+</script></body></html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Grundüberarbeitung · Konzept zur Abstimmung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+ --bg:#141518;--bg2:#1a1b1f;--pan:#26272c;--pan2:#2f3036;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;
+ --tx:#ece6d8;--mu:#a49f93;--mu2:#7d796f;--ac:#e0a943;--gd:#79c05f;--bd:#d6583f;--ln:#86b6dd;
+ --px:'Pixelify Sans','Lucida Console',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;max-width:100%}
+b,strong{color:#fff6e2}
+code{font:13px ui-monospace,Consolas,monospace;background:#0f1012;border:1px solid #2c2d33;padding:0 4px;color:#e9d7a8}
+#top{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:2px solid var(--lo);box-shadow:0 2px 0 #2b2c31;display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+#top .t{font:700 17px var(--px)}#top .t span{color:var(--ac)}
+#bar{flex:1;min-width:120px;height:12px;background:var(--lo);border:2px solid #2b2c31;display:flex;max-width:420px}
+#bar i{display:block;height:100%}
+#cnt{font:500 14px var(--px);color:var(--mu);white-space:nowrap}
+.btn{font:500 14px var(--px);color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:5px 12px;cursor:pointer}
+.btn:hover{background:#44464e}
+.btn.ac{background:#8a5f1d;box-shadow:inset 2px 2px 0 #c18a35,inset -2px -2px 0 #5c3d10}
+#wrap{display:grid;grid-template-columns:230px minmax(0,1fr)}
+nav{position:sticky;top:50px;height:calc(100vh - 50px);overflow:auto;background:var(--bg2);border-right:2px solid var(--lo);padding:12px 8px}
+nav a{display:flex;justify-content:space-between;gap:6px;color:var(--mu);text-decoration:none;font:500 14px var(--px);padding:5px 8px;border-left:3px solid transparent}
+nav a:hover{color:var(--tx);background:#202126}
+nav a small{color:var(--mu2);font:500 12px var(--px)}nav a small.done{color:var(--gd)}
+nav .fl{margin:12px 8px 4px;font:500 12px var(--px);color:var(--mu2)}
+main{padding:24px 34px 120px;max-width:1180px;min-width:0}
+h1{font:700 32px var(--px);margin:4px 0 6px}h1 span{color:var(--ac)}
+h2{font:700 24px var(--px);margin:56px 0 6px;padding-bottom:6px;border-bottom:2px solid #2b2c31;display:flex;gap:12px;align-items:baseline}
+h2 .no{color:var(--ac);min-width:34px}
+h3{font:700 17px var(--px);margin:22px 0 8px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:900px}
+.sec-intro{color:#cfc8b8;max-width:940px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:16px 18px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:900px){#wrap{grid-template-columns:1fr}nav{display:none}.grid2,.grid3{grid-template-columns:1fr}main{padding:16px}}
+table.f{border-collapse:collapse;width:100%;font-size:14px}
+table.f td,table.f th{border:1px solid #33343a;padding:6px 8px;vertical-align:top;text-align:left}
+table.f th{background:#202126;font:500 13px var(--px);color:var(--ac)}
+.pt{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;margin:16px 0;padding:0}
+.pt.v-gut{border-color:#3e6a2e}.pt.v-aend{border-color:#8a6a22}.pt.v-nein{border-color:#7a2e22}
+.pt-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--pan2);border-bottom:2px solid var(--lo)}
+.pt-h .id{font:700 14px var(--px);color:var(--ac);min-width:42px}
+.pt-h .tt{font:700 16px var(--px);flex:1}
+.tag{font:500 11px var(--px);padding:1px 7px;border:2px solid var(--lo)}
+.t-kern{background:#6a2a22;color:#ffd9cf}.t-wichtig{background:#6a5520;color:#ffeec2}.t-opt{background:#2c3e52;color:#d6e8ff}.t-auf{background:#2a2b30;color:var(--mu)}
+.pt-b{padding:10px 14px 14px}
+.row{display:grid;grid-template-columns:96px 1fr;gap:10px;margin:6px 0}
+.row .l{font:700 12px var(--px);padding-top:2px}
+.ist{color:#d98c78}.neu{color:#9fd07f}.war{color:#86b6dd}.kri{color:#c9b08a}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px;align-items:center}
+.vl{font:500 12px var(--px);color:var(--mu)}
+.vc{font:500 13px var(--px);color:var(--tx);background:#25262b;border:2px solid #3a3b42;padding:4px 10px;cursor:pointer;text-align:left}
+.vc.on{background:#5a4214;border-color:var(--ac)}
+.vote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.vb{font:500 14px var(--px);padding:5px 12px;border:2px solid var(--lo);cursor:pointer;color:var(--tx);background:#2c2d33}
+.vb.g.on{background:#3e6a2e}.vb.a.on{background:#8a6a22}.vb.n.on{background:#7a2e22}
+.emp{font-size:13px;color:var(--mu)}
+.note{width:100%;min-height:42px;margin-top:8px;background:#141519;color:var(--tx);border:2px solid #2c2d33;font:14px system-ui;padding:6px 8px;resize:vertical}
+.mock{margin:12px 0 4px;background:#101114;border:2px solid #2b2c31;padding:10px}
+.cap{font:500 12px var(--px);color:var(--mu);margin:6px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.chain span{font:500 13px var(--px);background:#2a2b31;border:2px solid #3a3b42;padding:4px 9px}
+.chain i{color:var(--ac);font-style:normal}
+.dlg{background:#e8dcc0;color:#2a2018;border:3px solid #2a2018;box-shadow:3px 3px 0 #000;padding:10px 12px;font:15px/1.45 Georgia,serif;margin:6px 0}
+.dlg .who{font:700 13px var(--px);color:#6a3a14;margin-bottom:4px}
+.dlg .opt{display:inline-block;margin:6px 6px 0 0;font:500 13px var(--px);background:#2a2018;color:#f2e6c8;padding:3px 9px}
+.dlg .opt.q{background:#5a3a8a}
+.pill{display:inline-block;font:500 12px var(--px);background:#2a2b31;border:1px solid #3a3b42;padding:1px 7px;margin:2px 4px 2px 0;color:#d8d2c4}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99}
+#modal .panel{width:min(820px,94vw)}
+#modal textarea{width:100%;height:50vh;background:#0f1012;color:#e9d7a8;border:2px solid #2c2d33;font:13px ui-monospace,Consolas,monospace}
+</style></head><body>
+<div id="top"><div class="t">BlockCraft: <span>A Pocket Adventure</span> · Grundüberarbeitung</div><div id="bar"></div><div id="cnt"></div>
+<button class="btn" id="bFilter">Nur offene</button><button class="btn ac" id="bExport">Ergebnis kopieren</button></div>
+<div id="wrap"><nav id="nav"></nav><main>
+<h1>Eine Welt, die <span>lebt</span></h1>
+<p class="lead">Konzept zur Abstimmung, 12.12.2026. Jeder Punkt zeigt <b>Heute</b> (aus dem Code geprüft), <b>Vorschlag</b>, <b>Warum</b> und meine <b>Selbstkritik</b>.
+Wo es Varianten gibt, wählst du eine (meine Empfehlung steht daneben). Dann ✓ Gut, ~ Ändern oder ✗ Nicht gut, gern mit Anmerkung.
+Alles wird im Browser gespeichert. Mit „Ergebnis kopieren“ bekommst du den Text für mich; ich kann ihn auch direkt hier auslesen.
+<b>Bis zur Abstimmung ändere ich nichts am Spiel.</b> Die Bilder sind Schemata zum Verstehen, keine Spielgrafik.</p>
+<div id="content"></div>
+</main></div>
+<div id="modal"><div class="panel"><h3>Ergebnis</h3><p class="lead">Ist schon in der Zwischenablage. Falls nicht: alles markieren und kopieren.</p><textarea id="out"></textarea><p><button class="btn" id="bClose">Schließen</button></p></div></div>
+<script>
+// ===================================================================== Pixel-Hilfen (Schemata)
+const H=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const N2=(x,y,sd)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),
+ h=(a,b)=>H(a*57.13+b*113.7+sd*7.77),a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const FBM=(x,y,sd,o=3)=>{let s=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){s+=N2(x*f,y*f,sd+i*3)*a;n+=a;a*=.5;f*=2}return s/n};
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);const bay=(x,y)=>BAY[(x&3)+((y&3)<<2)];
+function mkCv(w,h,s){const c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.className='px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;return [c,g]}
+function box(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function lab(g,t,x,y,c,sz){g.font=(sz||11)+'px "Pixelify Sans","Lucida Console",monospace';g.fillStyle='#000';g.fillText(t,x+1,y+1);g.fillStyle=c||'#ece6d8';g.fillText(t,x,y)}
+function fig(el,c,cap){const d=document.createElement('div');if(cap){const p=document.createElement('div');p.className='cap';p.textContent=cap;d.appendChild(p)}d.appendChild(c);el.appendChild(d)}
+
+// ---------- Schema S1: Raster-Dungeon gegen Architektur-Grammatik
+function dunMap(W,Hh,organic){const M=new Uint8Array(W*Hh),set=(x,y,v)=>{x|=0;y|=0;if(x>0&&y>0&&x<W-1&&y<Hh-1)M[x+y*W]=v};
+ const fillF=(f,v)=>{for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(f(x,y))set(x,y,v)};
+ const corr=(pts,w,v)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2);for(let k=0;k<=n;k++){const t=k/n,cx=a[0]+(b[0]-a[0])*t,cy=a[1]+(b[1]-a[1])*t;for(let dy=-w;dy<=w;dy++)for(let dx=-w;dx<=w;dx++)if(dx*dx+dy*dy<=w*w+.5&&!M[(cx+dx|0)+(cy+dy|0)*W])set(cx+dx,cy+dy,v||1)}}};
+ const bez=(a,c,b,n)=>{const r=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return r};
+ if(!organic){const S=13;for(let j=0;j<4;j++)for(let i=0;i<6;i++){if(H(i*7+j*13)<.25)continue;const x0=2+i*S+2,y0=2+j*S+2,w=6+(H(i+j*9)*4|0),h=5+(H(i*3+j)*4|0);fillF((x,y)=>x>=x0&&x<x0+w&&y>=y0&&y<y0+h,1)}
+  for(let j=0;j<4;j++)for(let i=0;i<6;i++){const cx=2+i*S+6,cy=2+j*S+5;if(i<5)corr([[cx,cy],[cx+S,cy]],0);if(j<3&&H(i*5+j*3)>.4)corr([[cx,cy],[cx,cy+S]],0)}return M}
+ // Vorschlag: Vorhof (Halbkreis), Rundsaal mit Säulen, Achteck, L-Halle mit Galerie, Höhlenteil, Kluft mit Brücke, Wasserlauf, Apsis
+ fillF((x,y)=>{const dx=x-12,dy=y-44;return dx*dx+dy*dy<64&&y<=44},1);
+ fillF((x,y)=>{const dx=x-30,dy=y-26;return dx*dx/110+dy*dy/70<1},1);
+ fillF((x,y)=>{const dx=Math.abs(x-60),dy=Math.abs(y-14);return dx<=7&&dy<=7&&dx+dy<=10},1);
+ fillF((x,y)=>(x>=50&&x<=70&&y>=33&&y<=40)||(x>=63&&x<=70&&y>=24&&y<=40),1);
+ fillF((x,y)=>x>=64&&x<=69&&y>=26&&y<=31,6);
+ fillF((x,y)=>{const dx=x-14,dy=y-14,a=Math.atan2(dy,dx),r=8+FBM(Math.cos(a)*2+3,Math.sin(a)*2+3,4)*7;return dx*dx+dy*dy<r*r},1);
+ fillF((x,y)=>{const dx=x-85,dy=y-26;return dx*dx+dy*dy<49||(x>=85&&x<=92&&Math.abs(y-26)<7)},1);
+ corr(bez([12,37],[16,30],[22,28],12),1);corr(bez([38,22],[46,12],[53,14],12),1);corr(bez([30,34],[38,40],[50,37],12),1);
+ corr(bez([20,20],[24,22],[24,26],8),1);corr(bez([70,36],[80,38],[83,31],10),1);corr(bez([67,14],[78,16],[84,21],10),1);
+ for(let y=4;y<50;y++){const cx=44+Math.sin(y*.25)*2.5;for(let x=cx-2;x<=cx+2;x++)if(M[(x|0)+y*W]!==1)set(x,y,4)}
+ corr([[41,37],[48,37]],0,5);
+ for(let x=3;x<W-3;x++){const cy=47+Math.sin(x*.18)*1.5;set(x,cy,M[(x|0)+(cy|0)*W]===1?3:M[(x|0)+(cy|0)*W])}
+ for(const[a,b]of[[26,23],[34,23],[26,29],[34,29]])set(a,b,7);
+ return M}
+function drawDun(M,W,Hh,s){const[c,g]=mkCv(W,Hh,s),P={0:'#17171b',1:'#9a8b70',3:'#3d78b0',4:'#050507',5:'#8a5a2e',6:'#c7b48c',7:'#4a4652'};
+ for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){let v=M[x+y*W],col=P[v];
+  if(v===0){const nb=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([dx,dy])=>{const w=M[(x+dx)+(y+dy)*W];return w===1||w===6||w===7});if(nb)col='#5a5560'}
+  if(v===1&&bay(x,y)<.12)col='#887a61';g.fillStyle=col;g.fillRect(x*s,y*s,s,s)}return c}
+function mockS1(el){const W=96,Hh=52,s=5;const gr=document.createElement('div');gr.className='grid2';
+ fig(gr,drawDun(dunMap(W,Hh,false),W,Hh,s),'Heute: Raumplätze im Raster → viereckige Räume, gerade Gänge');
+ fig(gr,drawDun(dunMap(W,Hh,true),W,Hh,s),'Vorschlag: Halbkreis-Vorhof, Rundsaal mit Säulen, Achteck, L-Halle mit Galerie (hell), Höhlenteil, Kluft mit Brücke, Wasserlauf');el.appendChild(gr)}
+
+// ---------- Schema W3: harte Grenze gegen Saum
+function mockW3(el){const W=64,Hh=34,s=6,gr=document.createElement('div');gr.className='grid2';
+ const draw=soft=>{const[c,g]=mkCv(W,Hh,s);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){
+   const n=FBM(x/7,y/7,2)*12-6,t=soft?Math.min(1,Math.max(0,(x+n-18)/28)):(x+n<32?0:1);
+   const gF=[58,120,58],gM=[118,190,90],k=soft?((bay(x,y)*.5+FBM(x/3,y/3,7)*.5)<t?1:0):t,col=k?gM:gF;g.fillStyle='rgb('+col+')';g.fillRect(x*s,y*s,s,s)}
+  for(let y=1;y<Hh-1;y++)for(let x=1;x<W-1;x++){const n=FBM(x/7,y/7,2)*12-6,t=soft?Math.min(1,Math.max(0,(x+n-18)/28)):(x+n<32?0:1),r=H(x*31+y*17);
+   const tr=(1-t)*.16,sb=Math.max(0,1-Math.abs(t-.5)*3)*.07;
+   if(r<tr){box(g,x*s-s,y*s-s,s*3,s*3,'#1f4a22');box(g,x*s-s+2,y*s-s+2,s*2-2,s*2-2,'#2f6a2c')}
+   else if(soft&&r>=.5&&r<.5+sb){box(g,x*s,y*s,s*2,s*2,'#5a7a2a');box(g,x*s+2,y*s+2,3,3,'#c8302a')}
+   else if(r>.93&&t>.4){box(g,x*s+2,y*s+2,2,2,['#f2e26a','#e8e8f2','#d86a9a'][(r*100|0)%3])}
+   else if(soft&&r>.9&&t>.25&&t<.75){box(g,x*s+1,y*s+1,s-2,s-2,'#7a8a3a')}}
+  return c};
+ fig(gr,draw(false),'Heute: Wald endet auf einer Linie');fig(gr,draw(true),'Vorschlag: Saum mit Beerensträuchern, Jungbäumen, hohem Gras; Böden mischen sich');el.appendChild(gr)}
+
+// ---------- Schema H: Unterwelt im Querschnitt (Ebenen), Größenklassen und Blick in die Tiefe
+function mockH(el){const W=150,Hh=78,s=5,[c,g]=mkCv(W,Hh,s);const bands=[['#6a5a44','Oberwelt'],['#5c5f70','Erdtiefe'],['#4c4f62','Schieferhallen'],['#3c3550','Nachtsteingrund'],['#4b2f30','Glutkern'],['#2c2242','Ätherschlund']];
+ const bh=13;for(let i=0;i<6;i++)box(g,0,i*bh*s,W*s,bh*s,bands[i][0]);box(g,0,0,W*s,6*s,'#7ab0e0');
+ for(let x=0;x<W;x++){const h=7+Math.round(FBM(x/14,1,9)*5);box(g,x*s,h*s,s,(bh-h)*s,'#6a9a48');box(g,x*s,h*s,s,s,'#8acb5a')}
+ const hole=(f,col)=>{for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(f(x,y))box(g,x*s,y*s,s,s,col||'#121216')};
+ hole((x,y)=>y>15&&y<18&&x>8&&x<60&&Math.abs(Math.sin(x*.2))>.2);hole((x,y)=>y>=16&&y<=21&&x>=6&&x<=12);
+ hole((x,y)=>y>29&&y<32&&x>20&&x<120);hole((x,y)=>{const dx=(x-96)/24,dy=(y-46)/8;return dx*dx+dy*dy<1&&y>39});
+ hole((x,y)=>{const dx=(x-96)/24,dy=(y-46)/8;return dx*dx+dy*dy<1&&y>=47},'#2a5a8a');
+ for(const[ix,iy]of[[88,47],[104,46]])box(g,ix*s,iy*s,5*s,2*s,'#3a6a3a');
+ hole((x,y)=>x>=56&&x<=58&&y>=17&&y<=31);hole((x,y)=>x>=124&&x<=126&&y>=7&&y<=31,'#2c2c34');
+ for(let y=8;y<31;y++)if(y%2)box(g,125*s,y*s,s,s,'#f2e29a');
+ hole((x,y)=>y>=55&&y<=58&&x>30&&x<80&&Math.abs(Math.sin(x*.15+1))>.25);hole((x,y)=>y>=58&&y<=70&&x>=34&&x<=37);
+ hole((x,y)=>y>68&&y<72&&x>20&&x<70,'#d0582a');
+ for(let y=32;y<40;y++)box(g,70*s,y*s,s,s,'#5aa0e0');
+ lab(g,'Oberwelt',4,10,'#10161e');for(let i=1;i<6;i++)lab(g,bands[i][1],W*s-110,i*bh*s+14,'#e6dcc6');
+ lab(g,'Spalt & Gang',70,94);lab(g,'Natürlicher Schacht',300,118);lab(g,'Lichtschacht',540,30);lab(g,'Kaverne: See mit Inseln (150+ Felder)',392,262);
+ lab(g,'Wasserfall in die Tiefe',360,176,'#9fd0ff');lab(g,'Halle',200,285);lab(g,'Lavafluss',300,338,'#ffc08a');
+ fig(el,c,'Schnitt durch die Ebenen (in Pocket sieht man von oben; der Schnitt zeigt nur die Verbindungen). Durch Schächte und Abgründe sieht man die Ebene darunter abgedunkelt.')}
+
+// ---------- Schema BO: Krake in drei Akten (Pegel sinkt über Schleusen)
+function mockBO(el){const W=44,Hh=28,s=6,gr=document.createElement('div');gr.className='grid3';
+ [['Akt 1 · Hochwasser: Tentakel aus Löchern',.9,0],['Akt 2 · zwei Schleusen offen: Inseln tauchen auf',.66,2],['Akt 3 · Ebbe: der Körper liegt frei',.42,4]].forEach(([t,lv,op])=>{
+  const[c,g]=mkCv(W,Hh,s);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-22)/22,dy=(y-14)/14,r=Math.hypot(dx,dy),h=.25+r*.55+FBM(x/5,y/5,3)*.25;
+   let col=h<lv?(h<lv-.12?'#2a5a9a':'#3d7fd0'):(h<lv+.05?'#d8c98a':'#8a8f9a');if(r>.98)col='#4a4d58';g.fillStyle=col;g.fillRect(x*s,y*s,s,s)}
+  for(let i=0;i<4;i++){const sx=[1,42,1,42][i],sy=[6,6,21,21][i];box(g,sx*s,sy*s,s,3*s,i<op?'#6a4a2a':'#a87a3a');if(i<op)box(g,sx*s,(sy+1)*s,s,s,'#3d7fd0')}
+  if(lv>.8)for(const[hx,hy]of[[12,8],[32,9],[14,20],[30,19]]){box(g,hx*s,hy*s,2*s,2*s,'#101828');box(g,(hx+1)*s,(hy-2)*s,s,2*s,'#9a5ab0')}
+  const kr=lv>.5?2:4;for(let y=-kr;y<=kr;y++)for(let x=-kr-1;x<=kr+1;x++)if(x*x/((kr+1)*(kr+1))+y*y/(kr*kr)<=1)box(g,(22+x)*s,(14+y)*s,s,s,lv>.5?'#5a3a7a':'#9a5ab0');
+  if(lv<.5){box(g,20*s,12*s,s,s,'#ffe9a0');box(g,24*s,12*s,s,s,'#ffe9a0');box(g,21*s,17*s,3*s,s,'#f05a6a')}
+  fig(gr,c,t)});el.appendChild(gr)}
+
+// ---------- Schema N3: Gespräch
+function mockN3(el){el.innerHTML=`<div class="grid2"><div><div class="cap">Heute</div><div class="dlg"><div class="who">Mara · Bäuerin</div>„Schönes Wetter für die Felder, nicht wahr?“<br><span class="opt">Handeln</span><span class="opt">Aufträge</span><span class="opt">Über dein Volk</span></div>
+<div class="cap">… beim dritten Gespräch derselbe Satz.</div></div>
+<div><div class="cap">Vorschlag (Beispieltext, Stil zum Bewerten)</div><div class="dlg"><div class="who">Mara · Bäuerin · <i>abergläubisch, sammelt Glückssteine</i></div>
+<i>(sieht deinen nassen Mantel)</i> „Du kommst vom Moor herauf? Dann hast du die Lichter gesehen. Großmutter sagte: Folg ihnen nie. Außer bei Vollmond, dann führen sie zu etwas, das jemand verloren hat.“<br>
+<span class="opt q">Erzähl mir von den Lichtern</span><span class="opt q">Frag nach: Der rote Felsen</span><span class="opt">Handeln</span></div>
+<div class="dlg"><div class="who">Mara · zweites Treffen, Tage später</div>„Ah, die mit dem Moor! Warst du bei Vollmond dort? … Nein? Dann behalt den hier. Ein Glücksstein. Man weiß ja nie.“</div></div></div>`}
+
+// ===================================================================== Inhalte
+const S=[
+{no:'0',title:'Leitbild & Messgrößen',intro:'Warum es sich heute leer anfühlt, und woran wir „lebendig“ später messen.',extra:()=>`<div class="panel"><h3>Befund aus dem Code</h3><table class="f">
+<tr><th>Bereich</th><th>Heute</th><th>Folge</th></tr>
+<tr><td>Biome</td><td>21 Biome, alle aus <b>derselben Schablone</b> (Bäume, Rand, Unterwuchs, Blumen, Steine)</td><td>andere Farbe, andere Bäume, gleiches Gefühl</td></tr>
+<tr><td>Höhlen</td><td>5 Tiefen, 5 Höhlenarten, unabhängig vom Land darüber</td><td>„nur weitere dunkle Höhlen“ (im großen Spiel: 88 Arten in 12 Familien)</td></tr>
+<tr><td>Dimensionen</td><td>ein Generator mit Tabelle: Land, Rand, Deko, Gegner</td><td>Oberwelt in anderer Farbe, keine Weltregel</td></tr>
+<tr><td>Dungeons</td><td>Raumplätze im 5×5-Raster à 13 Felder</td><td>viereckige Räume, gerade Gänge</td></tr>
+<tr><td>Rätsel</td><td>normale, abbaubare Blöcke; Lösung oft sichtbar</td><td>zum Schatz graben, Laufen statt Denken</td></tr>
+<tr><td>NPCs</td><td>3 Sätze je Volk, 1 je Rolle, dann ein Menü</td><td>Questgeber statt Menschen</td></tr>
+<tr><td>Bosse</td><td>12 Bosse aus ~20 gemeinsamen Angriffen</td><td>„derselbe Boss mit anderem Modell“</td></tr></table>
+<h3>Die Kausalkette</h3><div class="chain"><span>Gestein</span><i>→</i><span>Relief</span><i>→</i><span>Wasser</span><i>→</i><span>Klima</span><i>→</i><span>Boden</span><i>→</i><span>Pflanzen</span><i>→</i><span>Tiere</span><i>→</i><span>Menschen</span><i>→</i><span>Geschichte</span></div>
+<p class="sec-intro">Jede Stufe liest die vorige. Geröll liegt unter Klippen, Schilf an stillem Wasser, Dörfer an Furten, Ruinen dort, wo früher Wege waren.</p></div>`,
+pts:[
+{id:'L1',t:'Leitsatz „Jeder Ort hat einen Grund“',p:'kern',ist:'Orte entstehen aus Rauschen und Würfeln; nichts steht wegen etwas anderem da.',neu:'Drei Säulen: <b>Zusammenhang</b> (Kausalkette), <b>Eigenheit</b> (Steckbrief mit Signatur für jedes Biom, jede Höhlenfamilie, jede Dimension, jeden Boss), <b>Entdecken ohne Belohnungszwang</b>.',war:'Das trifft alle deine Kritikpunkte mit einer gemeinsamen Ursache, statt sie einzeln zu flicken.',kri:'Ein Leitsatz allein ändert nichts. Er muss in jedem Steckbrief und jedem Prüfstand vorkommen.'},
+{id:'L2',t:'Messgrößen für „lebendig“',p:'wichtig',auf:'klein',ist:'Es gibt Messungen zu Ladezeit und Lösbarkeit, aber keine zur Leere.',neu:'Ein Prüfstand misst über viele Seeds: <b>Leere-Wert</b> (Bildschirme ohne Bemerkenswertes, Ziel unter 15 %), <b>Vielfalt je Bildschirm</b>, <b>Übergangsbreite</b> zwischen Biomen, <b>Einmaligkeit</b> der Wahrzeichen je Region.',war:'So kann ich vorher und nachher beweisen statt behaupten.',kri:'„Bemerkenswert“ muss ich sauber definieren, sonst optimiere ich auf Kleinkram, der die Welt nur zumüllt.'},
+]},
+{no:'W',title:'Weltgenerierung & Landschaft',intro:'Die Grundlage für alles andere: Dörfer, Dungeons, Gespräche und Bosse beziehen sich später auf echte Orte.',pts:[
+{id:'W1',t:'Generierungsprinzip',p:'kern',auf:'groß',ist:'Höhe, Biome, Flüsse und Bauwerke kommen aus getrennten Rauschfeldern. Nichts hängt voneinander ab.',neu:'Die Welt wird als Kausalkette erzeugt. Je 512er-Zelle gibt es eine <b>benannte Großlandschaft</b> (z. B. „Die Sieben Seen“, „Schartenkamm“, „Rotes Tafelland“). Sie gibt Relief, Wasser und Klima vor, darauf folgen Biome, Leben und Kultur.',
+ var:[['A','Rauschfelder verfeinern'],['B','Kausalkette mit Großregionen'],['C','handgebaute Regionsvorlagen']],emp:'B',war:'Wiedererkennung entsteht nur, wenn Orte eine Form haben, die aus etwas folgt.',kri:'Das ist der größte Umbau. Die Regionsdaten müssen gecacht werden, damit ein Chunk am Handy schnell bleibt. C wäre im Einzelfall schöner, wiederholt sich aber.'},
+{id:'W2',t:'Landformen-Katalog',p:'kern',auf:'groß',ist:'Höhenstufen mit Klippen und Rampen, Flüsse, Seen, ein Gebirge-Biom.',neu:'Neue Formen, je mit Ursache: Schluchten, Tafelberge mit Felsstufen, Karst mit Dolinen, Seenplatten, Mäander mit Altarmen, Deltas, Buchten, Wasserfallstufen, Hochmoor, Felsbögen, Findlingsfelder, Geröllfächer unter Klippen, Terrassenhänge, Kraterseen, Dünenfelder mit Windrichtung, Inseln, Halbinseln.',war:'„Nicht jedes Tal ist eine zufällige Vertiefung.“',kri:'In 2D wirken Formen nur über Höhenstufen, Schatten und Wasser. Ich zeige jede Form zuerst als Bild aus dem echten Generator.'},
+{id:'W3',t:'Übergänge zwischen Biomen',p:'kern',auf:'mittel',ist:'Böden laufen weich ineinander (gut), die Pflanzen wechseln aber auf einer Linie.',neu:'Breite Mischzonen mit <b>Saumarten</b> (Waldrand: Beerensträucher, Jungbäume, hohes Gras; Sumpf→Wald: Bruchwald mit Erlen; Wüste→Savanne: Dornbusch). Wo das Klima wirklich dazwischen liegt, entsteht ein eigenes Übergangsbiom.',
+ var:[['A','nur Mischzonen'],['B','nur Übergangsbiome'],['C','beides']],emp:'C',mock:'W3',war:'Eine Welt, die aus einem Guss wirkt, statt nebeneinandergelegter Gebiete.'},
+{id:'W4',t:'Regionen, Wahrzeichen, Aussichtspunkte',p:'wichtig',auf:'mittel',ist:'Ortsanzeige zeigt nur das Biom. Wunder sind selten und wirken wie hingestellt.',neu:'Regionsnamen beim Betreten und auf der Karte. Ein Natur-Wahrzeichen je Region (einsamer Riesenbaum, roter Felsturm, Zwillingssee). <b>Aussichtspunkte</b>: Der Held setzt sich, die Kamera fährt weit heraus, und die Umgebung erscheint auf der Karte.',war:'Aus „stehen bleiben, weil es schön ist“ wird eine Mechanik, die auch beim Erkunden hilft.',kri:'Das Herauszoomen braucht eine Ansicht mit kleinerem Maßstab. Ich prüfe die Bildzeit am Handy, bevor es fest wird.'},
+{id:'W5',t:'Wetter & Tageslauf in der Welt',p:'wichtig',auf:'mittel',ist:'Es gibt kein Wetter, der Himmel ist immer klar.',neu:'Regen mit Pfützen und nassem Boden, Morgennebel in Tälern, Gewitter, liegen bleibender Schnee, Sandsturm. Alles als Pixel in der Welt, nie als Bildschirmfilter. Tiere und Bewohner reagieren darauf.',war:'Jede Reise fühlt sich anders an, und Gespräche haben einen Anlass.'},
+]},
+{no:'B',title:'Biom-Identität',intro:'Ein Biom ist ein ganzes Paket aus Gelände, Pflanzenwelt, Leben, Klang, Licht und einer kleinen Mechanik.',pts:[
+{id:'B1',t:'Steckbrief je Biom (verbindlich)',p:'kern',auf:'mittel',ist:'Je Biom eine Zeile mit Baumarten, Blumen und Dichte.',neu:'Pflichtfelder: Boden-Mosaik nach Nässe und Steilheit (3–5 Böden), 5 Pflanzenschichten (Kronen, Strauch, Kraut, Boden, Moos/Totholz), <b>Signaturpflanze</b>, <b>Signaturgelände</b>, Tiere mit Verhalten, Klang, Licht, <b>eine Mechanik</b>, <b>eine Eigenheit</b>.',war:'So kann kein Biom mehr nur „andere Grasfarbe“ sein: Fehlt ein Feld, fällt es im Prüfstand auf.'},
+{id:'B2',t:'Wie viele Biome?',p:'kern',auf:'—',ist:'21 Biome, mehrere fast gleich (Eiche/Birke, Blütenfeld/Kirsch/Glyzinie).',neu:'Zusammenlegen auf etwa 14 starke Biome mit je 2–4 <b>Gesichtern</b>, z. B. „Laubwald“ (Eiche, Birke, Buchenhalle, Lichter Hain) oder „Blütenland“ (Wiese, Kirsche, Glyzinie).',
+ var:[['A','~14 Biome mit Gesichtern'],['B','alle 21 vertiefen'],['C','21 + Gesichter']],emp:'A',war:'Tiefe vor Menge. Die Gesichter halten die Vielfalt.',kri:'Weniger Namen fühlt sich erst wie Verlust an. Alle 21 in voller Tiefe schaffe ich aber nicht in der Kunstqualität, die du willst.'},
+{id:'B3',t:'Eine Mechanik je Biom',p:'wichtig',auf:'mittel',ist:'Biome ändern nur Optik und Gegner. Einzige Ausnahme ist das Tiefwasser.',neu:'Beispiele: <b>Sumpf</b> Schlamm bremst, Stege, Irrlichter führen zu Funden · <b>Schnee</b> Fußspuren (auch von Tieren, zum Verfolgen), Eis rutscht · <b>Wüste</b> Spuren verwehen, Dünen decken über Tage Ruinen auf · <b>Dschungel</b> hohes Gras versteckt, Lianen über Schluchten · <b>Herbstwald</b> Laubhaufen rascheln · <b>Taiga</b> Ameisenhügel, Elchwechsel · <b>Basalt</b> warme Quellen heilen · <b>Pilzwald</b> Sporen leuchten nachts Wege.',war:'Die Mechanik ändert, wie man sich durch das Gebiet bewegt.',kri:'Mechaniken dürfen nicht nerven (Schlamm nur in Senken, nie auf dem einzigen Weg).'},
+{id:'B4',t:'Kunst der Biome',p:'kern',auf:'groß',ist:'Viele Pflanzen sind kleine Einzelbilder, Bäume oft gleich.',neu:'Böden bleiben BlockCraft-16er. Je Biom ein <b>Musterbogen</b> mit allen neuen Pflanzen und 3–4 Varianten je Baumart (Größe, Krone, Alter, Totholz), Varianten nebeneinander, nichts still ersetzt.',war:'Vielfalt im Wald entsteht über Alter, Größe und Zerfall, nicht über die Menge an Arten.'},
+]},
+{no:'H',title:'Höhlen & Unterwelt',intro:'Die Unterwelt soll eine zweite Landkarte werden, die sich mit Ort und Tiefe verändert.',pts:[
+{id:'H1',t:'Höhlenfamilien folgen dem Land darüber',p:'kern',auf:'groß',ist:'5 Höhlenarten, verteilt ohne Bezug zur Oberwelt.',neu:'Etwa 24 Höhlenarten in Familien nach dem großen Spiel: unter der Wüste Sandstein, Oase, Fossilien · unter dem Schnee Eis, Gletscher, Frostpilze · unter dem Sumpf Wurzeln, Wasser, Schilf · unter dem Mystischen Wald die <b>Regenbogen-Familie</b> (Zeitwasser, Farbnebel, Schwebesteine) · dazu Kristall, Lava, Moos/Wurzel, Pilz, Wasser.',war:'Wer in der Wüste gräbt, findet etwas anderes als im Schnee.'},
+{id:'H2',t:'Tiefe verändert die Welt',p:'kern',auf:'mittel',ist:'5 Tiefen unterscheiden sich vor allem in Gesteinsfarbe und Erzen.',neu:'Je Tiefenband eigenes Gestein, Licht, Klang (Hall), Wasser oder Lava, Leben und Erze. Übergänge zwischen den Bändern sind spürbar.',war:'Tiefer gehen bedeutet eine neue Welt, nicht nur bessere Erze.'},
+{id:'H3',t:'Größenklassen bis zur Kaverne',p:'kern',auf:'groß',ist:'Kammern und Gänge in ähnlicher Größe, seltene Hallen.',neu:'Spalt, Gang, Kammer, Halle und <b>Kaverne</b> (150+ Felder mit Innenlandschaft: See mit Inseln, Pilzwald, Kristallschlucht). Dazu Schächte und Abgründe, durch die man die Ebene darunter abgedunkelt sieht, Lichtschächte und Wasserfälle in die Tiefe.',mock:'H',war:'Man soll „erst einmal die Dimensionen der Umgebung wahrnehmen“.',kri:'Große Hohlräume brauchen Leben, sonst sind sie nur große Leere. Jede Kaverne bekommt Pflicht-Inhalte aus dem Steckbrief.'},
+{id:'H4',t:'Wie man hinabkommt',p:'wichtig',auf:'mittel',ist:'Graben bringt sofort eine Ebene tiefer, Leitern führen hinauf.',neu:'Natürliche Abstiege: Schächte, Wendelrampen, Einsturztrichter, Wurzelrutschen, Flussläufe in die Tiefe. Graben bleibt möglich, wird nach unten aber teurer.',var:[['A','Graben wie heute'],['B','natürliche Abstiege + teures Graben']],emp:'B',war:'Der Weg nach unten wird selbst zur Erkundung.',kri:'Wer gern gräbt, darf nicht bestraft werden. Graben bleibt immer ein Ausweg.'},
+{id:'H5',t:'Leben und Orte unter Tage',p:'wichtig',auf:'mittel',ist:'Höhlen haben Pflanzen-Deko, Erze, Gegner und Leitern.',neu:'Höhlenökologie (Pilze ernähren Tiere, Fledermauskolonien, Sinter am Wasser), verlassene Minen mit Loren und Gleisen, je Großregion ein unterirdischer Ort (Lager der alten Bergleute, versunkener Schrein, Pilzgarten).',war:'Die Unterwelt bekommt Geschichten, nicht nur Gestein.'},
+]},
+{no:'D',title:'Dimensionen',intro:'Jedes Reich bekommt eine Weltregel, die das Bewegen und Denken ändert, dazu Geheimnisse in drei Schichten: erste Stunde, fünfte Stunde, zwanzigste Stunde.',pts:[
+{id:'D1',t:'Flutenreich: „Das Meer atmet“',p:'kern',auf:'groß',ist:'Eine Wiese mit Sand und Seerosen.',neu:'Nach dem Wasserreich: Gezeiten verändern die Karte (Watt fällt trocken, Wege öffnen und schließen sich), 4 Großräume mit eigener Farbfamilie, Himmelsströme, Blaslöcher, Perlmuscheln, 4 Quellschreine, Grotten, Herz der Tiefe. Konzept: <code>docs/DIMENSIONEN_KONZEPT.md</code>.',war:'Die fertigste Vorlage, die abgenommenen Kacheln liegen schon vor.'},
+{id:'D2',t:'Glutreich: „Die Erde fließt“',p:'wichtig',auf:'groß',ist:'Basaltboden über Lava-Meer, Deko Magma und Obsidian.',neu:'Lavaströme erstarren im Takt zu Krusten-Brücken und schmelzen wieder. Geysir-Aufzüge, Ascheregen deckt Wege zu und legt sie frei, Glutschmieden, Ressource Glutglas, Wesen wie Aschefalter. Vorbild: Basalt-Feuerland mit 11 Zonen.',war:'Zeit und Takt werden zur Wegfindung.'},
+{id:'D3',t:'Skizzenreich: „Was gemalt wird, ist wirklich“',p:'wichtig',auf:'groß',ist:'Ausmalen ist die einzige eigene Spielidee.',neu:'Die Werkstatt des ersten Gottes (Lore nur angedeutet). Farben aus den geheilten Biom-Herzen werden zu Werkzeugen: Brücken malen, Wasser malen, Licht malen. Radier-Wesen löschen Wege. Unfertige Skizzen früherer Welten sind das tiefe Geheimnis.',war:'Verbindet die Weltlegende mit einer Mechanik, die es nur dort gibt.'},
+{id:'D4',t:'Sternenmeer: „Licht ist Weg“',p:'wichtig',auf:'groß',ist:'Nachtsteininseln mit Kristallen.',neu:'Inseln im Sternen-Schwarz. Verbundene Sternbilder werden zu begehbaren Lichtbrücken. Sternbilder drehen sich mit der Zeit, Meteore schlagen ein und hinterlassen Fundkrater.',war:'Ein ruhiges, staunendes Reich als Gegenpol zur Glut.'},
+{id:'D5',t:'Reihenfolge der Reiche',p:'wichtig',var:[['A','eins nach dem anderen, Flutenreich zuerst'],['B','alle grob, dann verfeinern']],emp:'A',neu:'Ein Reich ganz fertig, mit Prüfrunde, bevor das nächste beginnt.',war:'Halb fertige Reiche wären wieder „zweite, schlechtere Oberwelten“.'},
+]},
+{no:'R',title:'Rätsel',intro:'Nachdenken statt Laufen. Die Lösung entsteht aus Hinweisen in der Welt, nicht aus einem Schild.',pts:[
+{id:'R1',t:'Vier feste Regeln',p:'kern',auf:'klein',ist:'Bauwerke aus abbaubaren Blöcken, Belohnung teils frei erreichbar, Hinweise verraten die Lösung.',neu:'1. Rätselbauten sind unzerstörbar (kein Graben, kein Drumherum). 2. Die Belohnung ist erst nach dem Lösen sichtbar oder erreichbar. 3. Ein Löser prüft jedes Rätsel: lösbar, nicht zu leicht, möglichst eindeutig. 4. Kein Schild verrät die Lösung.',war:'Behebt das „zum Schatz graben“ an der Wurzel.'},
+{id:'R2',t:'Lernen → Anwenden → Kombinieren',p:'kern',auf:'mittel',ist:'Jedes Rätsel steht für sich, ohne Lernkurve.',neu:'Jede Mechanik wird in einem sicheren ersten Raum ohne Text gezeigt, dann abgewandelt, dann mit anderen kombiniert.',war:'So entsteht das „Aha“, ohne dass man etwas erklären muss.'},
+{id:'R3',t:'Hinweise in der Umgebung',p:'kern',auf:'mittel',ist:'Monolith nennt die Reihenfolge, Nummern schweben über Glocken.',neu:'Wandbilder, Inschriften in einer lernbaren Zeichenschrift, Schatten zur Tageszeit, Glockenklang (hören statt lesen), Sternbilder am Nachthimmel, Spuren, Verfall. Der Hinweis liegt in einem anderen Raum als das Rätsel.',war:'Genau dein Wunsch: Zusammenhänge erkennen und selbst herausfinden.',kri:'Hinweise müssen fair sichtbar sein; jede Art bekommt eine kurze Testrunde ohne Vorwissen.'},
+{id:'R4',t:'Rätsel-Familien für die 3/4-Sicht',p:'wichtig',auf:'groß',neu:'Licht & Spiegel (wie die Sonnenwarte) · Schieben · Wasserfluss & Schleusen · Zahnräder · Klang & Melodie · Sternbild · Schatten · <b>Farbmischung</b> (passt zur Weltlegende) · Gewicht · Eis-Rutschen · Spiegelwesen · Wandbilder ordnen.',war:'Genug Familien, damit Rätsel bis ins Spätspiel frisch bleiben.'},
+{id:'R5',t:'Wie Rätsel entstehen',p:'wichtig',var:[['A','handgebaute Bibliothek'],['B','alles erzeugt'],['C','Mischung: Bausteine + Löser, handgebaute Schlüsselrätsel']],emp:'C',neu:'Erzeugte Rätsel aus Bausteinen mit Löser für die Breite, dazu handgebaute Schlüsselrätsel in Dungeons und Dimensionen.',war:'Erzeugt allein wird beliebig, handgebaut allein wiederholt sich.'},
+]},
+{no:'S',title:'Strukturen & Dungeons',intro:'Gegen „viereckige Orte mit viereckigen Räumen“: Formen, Höhen, Wege und eine Geschichte je Ort.',pts:[
+{id:'S1',t:'Architektur-Grammatik statt Raster',p:'kern',auf:'groß',ist:'Der Dungeon-Graph ist gut, legt die Räume aber in ein 5×5-Raster aus 13er-Plätzen. Ergebnis: Rechtecke und gerade Gänge.',neu:'Raumformen: rund, oval, achteckig, L, Kreuz, Apsis, Halbkreis, Terrassen, natürliche Höhlenform. Räume werden frei gelegt, Gänge krümmen sich, verzweigen, steigen und fallen. Höhenstufen in Räumen (Galerie, versenkter Hof, Balkon über der Halle über die Etagen-Ebenen), Brücken über Abgründe, Wasser durch Räume.',mock:'S1',war:'Man soll merken, dass sich jemand Gedanken über den Aufbau gemacht hat.',kri:'Freie Formen machen Erreichbarkeit und Lösbarkeit schwerer. Der Prüfstand prüft jeden Plan mit Wegsuche, wie heute bei 1000/1000.'},
+{id:'S2',t:'Bauweise der Anlagen',p:'wichtig',var:[['A','Graph + freie Raumformen'],['B','handgebaute Raummodule kombinieren'],['C','natürlicher Fels + gebaute Teile darin']],emp:'A für gebaute Anlagen, C für gewachsene',neu:'Grabkammer, Tempel und Uhrwerk werden gebaut (A). Wurzelgruft und Kristallmine wachsen in den Fels (C).',war:'Gebautes soll geplant wirken, Gewachsenes natürlich.'},
+{id:'S3',t:'Eine Geschichte je Dungeon',p:'wichtig',auf:'mittel',ist:'Dungeons haben einen Namen aus Adjektiv und Nomen.',neu:'Erzeugt werden Erbauer, Zweck und Untergang (z. B. „Sternwarte des Ordens, vom Fluss geflutet“). Das zeigt sich in Architektur, Wandbildern, Notizen und Gegnern.',war:'Ein Dungeon wird ein Ort, kein Behälter für Truhen.'},
+{id:'S4',t:'Drei Größen',p:'wichtig',neu:'Kleiner Ort (5 Minuten) · Dungeon (20–40 Minuten, mit Mini-Boss) · große Anlage (1–2 Stunden, mehrere Stockwerke, Abkürzungen zurück).',war:'Abwechslung zwischen kurzem Fund und echtem Abenteuer.'},
+{id:'S5',t:'Alte Oberwelt-Bauwerke neu',p:'wichtig',auf:'mittel',ist:'Ruinen, Lager, Rätselplätze als 7×7-Muster mit wenigen Objekten.',neu:'Mit derselben Grammatik neu bauen, jedes mit Atmosphäre: Pflanzen, Verfall, Aura, Spuren.',war:'Gleiche Qualität in der ganzen Welt wie bei den Städten.'},
+]},
+{no:'N',title:'Figuren, Gespräche, Begegnungen',intro:'Menschen, die nicht nur existieren, um Aufgaben zu geben.',pts:[
+{id:'N1',t:'Figur statt Rolle',p:'kern',auf:'mittel',ist:'Ein Bewohner ist Name + Rolle + Volk.',neu:'Steckbrief: 2 Wesenszüge (neugierig, mürrisch, abergläubisch, prahlerisch …), 1 Interesse (Sterne, Pilze, Kochen, alte Münzen), 1 Sorge oder Wunsch, Beziehungen in derselben Stadt (Familie, Freund, Rivale), Tagesablauf, Sprechweise.',war:'Persönlichkeit entsteht aus wenigen, klaren Zügen.'},
+{id:'N2',t:'Woher die Texte kommen',p:'kern',auf:'groß',var:[['A','Baukasten aus Vorlagen'],['B','handgeschriebene Figuren + Baukasten'],['C','KI-Text im Spiel']],emp:'B (C geht nicht: offline und APK)',neu:'Anfangs etwa 40 <b>handgeschriebene Figuren</b> mit kleinen Geschichten, verteilt auf die Städte. Die übrigen Bewohner sprechen aus einem Baukasten, der Wesenszug, Thema und Lage verbindet.',war:'Text ist die Qualität. Ein reiner Baukasten klingt nach ein paar Stunden wieder nach Automat.',kri:'Viel Schreibarbeit. Ich schreibe in Runden zu je 10 Figuren, du bewertest den Ton.'},
+{id:'N3',t:'Gespräch statt Menü',p:'kern',auf:'mittel',ist:'Ein Satz, dann Knöpfe „Handeln / Aufträge / Über dein Volk“.',neu:'Die Figur spricht zuerst, passend zur Lage (Wetter, Tageszeit, deine Kleidung, was du zuletzt getan hast, Orte in der Nähe). <b>Themen</b>: Was du erfährst, kannst du andere fragen. <b>Bekanntschaft</b>: Figuren erinnern sich an dich.',mock:'N3',war:'Gespräche werden zum Erkunden, nicht zum Abhaken.'},
+{id:'N4',t:'Anliegen statt Aufträge',p:'wichtig',auf:'mittel',ist:'„Töte n / bring n / löse 1“, Lohn immer Münzen.',neu:'Anliegen entstehen aus der Sorge einer Figur und dem Zustand der Welt. Nicht jede Figur hat eins. Manche löst man durch Reden oder Zeigen. Lohn auch Freundschaft, Rezept, Geschichte oder Ortshinweis. Die Auftragstafel bleibt für schnelle Arbeit.',war:'Nicht alles ist Quest-für-Quest-Abarbeiten.'},
+{id:'N5',t:'Begegnungen unterwegs',p:'wichtig',auf:'mittel',neu:'Wanderer, Pilger, Musiker am Lagerfeuer, ein Bauer sucht seine Ziege, Streit auf dem Markt, spielende Kinder, ein Händlerkarren mit Achsbruch. Selten und nie zweimal gleich.',war:'Unerwartetes, das man einfach erlebt.'},
+{id:'N6',t:'Die Welt reagiert',p:'wichtig',ist:'Geheilte Herzen und besiegte Bosse ändern nichts an Orten oder Gesprächen.',neu:'Merker je Region ändern Gespräche, Händlerware, Feste und Deko.',war:'Man sieht die Wirkung seiner Taten.'},
+]},
+{no:'BO',title:'Bosse',intro:'Ein Boss wird durch Mechanik und Verhalten bestimmt, nicht durch sein Modell.',pts:[
+{id:'BO1',t:'Boss-Steckbrief',p:'kern',auf:'mittel',ist:'12 Bosse teilen sich ~20 Angriffe (slam, rocks, quake, cross, rain, spiral, nova, summon …); Arenen sind leer.',neu:'Ort und Herkunft, Thema, <b>die Frage, die der Kampf stellt</b>, Arena-Element, drei Akte, in denen sich die Arena verwandelt, <b>nur eigene Angriffe</b>, Schwachstelle, Vorzeichen in der Welt, Auftritt, Ende, das die Welt verändert.',mock:'BO',war:'Jeder Kampf muss man verstehen lernen.'},
+{id:'BO2',t:'Wie viele Bosse?',p:'kern',var:[['A','alle 12 umbauen'],['B','8 einzigartige, je an einem Ort, + Mini-Bosse'],['C','ganz neue Bosse']],emp:'B',neu:'Jeder große Boss gehört zu genau einem Ort (Herz, Dimension, Kapitel). Dungeons bekommen Mini-Bosse mit einer eigenen Mechanik.',war:'Ein Boss soll ein Ereignis sein, das es nur einmal gibt.'},
+{id:'BO3',t:'Entwürfe zum Bewerten',p:'wichtig',auf:'groß',neu:'<b>Waldhüter</b>: befallen von schwarzer Farbe; man reinigt Wurzeln, während er nachwächst, und heilt ihn am Ende · <b>Frostkönigin</b>: Eis wächst über die Arena, Feuerbecken schmelzen Wege, die echte Königin zwischen Spiegelbildern finden · <b>Krake</b>: Gezeiten-Arena, Tentakel aus Löchern, Pegel über Schleusen senken · <b>Sandwächter</b>: Sandwellen, Sonnenspiegel blenden · <b>Felsriese</b>: reißt Klippen ein, über das Geröll erreicht man seine Schwachstellen · <b>Das Erste Wort</b>: nach dem großen Spiel, Wörter als Geschosse, Sog, Hall · <b>Skizzengott</b>: radiert den Boden aus, man malt zurück · <b>Sturmvogel</b>: Steilwand, Windböen zeigen die Richtung.',war:'Jeder Entwurf hat eine eigene Frage. Bitte in der Anmerkung sagen, welche dir gefallen.'},
+{id:'BO4',t:'Inszenierung & Grafik',p:'wichtig',auf:'groß',ist:'Der Boss steht im Raum und greift an.',neu:'Vorzeichen (Spuren, umgestürzte Bäume, Gerüchte), Auftritt mit Kamerafahrt, eigene Musik je Akt, Ende mit Weltwechsel (Farbe kehrt zurück). Grafik nach dem Boss-Rezept des Mund-Bosses, erst als Musterbogen.',war:'Damit fühlt sich der Kampf wie ein Ereignis an.'},
+]},
+{no:'X',title:'Eigene Vorschläge',intro:'Ideen über deine Kritik hinaus. Jede darf auch ein ✗ bekommen.',pts:[
+{id:'X1',t:'Weltchronik aus dem Seed',p:'wichtig',auf:'mittel',neu:'Der Seed erzeugt eine Geschichte in drei Zeitaltern (Malerzeit, Ordenszeit, Risszeit). Ruinen, Gespräche, Rätsel und Dungeons beziehen sich darauf.',war:'Damit hängt die Lore an echten Orten, statt nur in Texten zu stehen.'},
+{id:'X2',t:'Stumme Geschichten',p:'wichtig',auf:'mittel',neu:'Kleine Szenen ohne Text: verlassenes Lager, ein Grab mit frischen Blumen, umgestürzter Karren, ein Schneemann vor einer leeren Hütte. Mehrere je Region.',war:'Entdecken ohne Belohnung, wie im großen Spiel (D4).'},
+{id:'X3',t:'Skizzenbuch',p:'opt',auf:'mittel',neu:'Entdeckungen (Orte, Tiere, Aussichten) werden automatisch als Pixel-Skizze ins Tagebuch gezeichnet. Sammeln ohne Pflicht.',war:'Erinnerung an die eigene Reise.'},
+{id:'X4',t:'Tiere als Ökosystem',p:'wichtig',auf:'mittel',neu:'Räuber und Beute, ziehende Herden, Spuren, Tiere suchen bei Regen Schutz, Vögel fliegen vor Gefahr auf (und warnen so den Spieler).',war:'Tiere werden Teil der Welt statt Dekoration.'},
+{id:'X5',t:'Wege und Handel',p:'opt',auf:'mittel',neu:'Straßen entstehen zwischen Siedlungen, die etwas tauschen. Karawanen unterwegs, Rastplätze an Wegen.',war:'Verbindet Städte zu einer Welt.'},
+{id:'X6',t:'Leitmotive in der Musik',p:'opt',auf:'mittel',neu:'Eigene Motive für Regionen, Figuren, den Kult und die Herzen.',war:'Wiedererkennung auch im Klang.'},
+]},
+{no:'P',title:'Plan & Reihenfolge',intro:'Jede Etappe: Konzept → Abstimmung → Musterbogen → Einbau (neue Generator-Version) → Prüfstand → Vorher/Nachher.',extra:()=>`<div class="panel"><table class="f"><tr><th>Etappe</th><th>Inhalt</th><th>Sitzungen</th></tr>
+<tr><td>0 Fundament</td><td>Steckbrief-Register, Messgrößen-Prüfstand, Bauwerks-Sperre, Generator-Schalter</td><td>1–2</td></tr>
+<tr><td>1 Welt & Landschaft</td><td>W1–W5</td><td>4–6</td></tr><tr><td>2 Biome</td><td>B1–B4 in Gruppen</td><td>6–8</td></tr>
+<tr><td>3 Unterwelt</td><td>H1–H5</td><td>4–6</td></tr><tr><td>4 Rätsel & Architektur</td><td>R1–R5, S1, S5</td><td>3–5</td></tr>
+<tr><td>5 Dungeons</td><td>S2–S4</td><td>3–5</td></tr><tr><td>6 Figuren</td><td>N1–N6, X1</td><td>4–6</td></tr>
+<tr><td>7 Bosse</td><td>BO1–BO4</td><td>4–8</td></tr><tr><td>8 Dimensionen</td><td>D1–D5, je Reich</td><td>je 3–5</td></tr><tr><td>9 Prüfrunde</td><td>20 Seeds, Handy, Vorher/Nachher, dann Trailer & APK</td><td>1–2</td></tr></table></div>`,pts:[
+{id:'P1',t:'Reihenfolge',p:'kern',var:[['A','Welt zuerst'],['B','Spielgefühl zuerst (Figuren, Rätsel, Bosse)'],['C','abwechselnd Welt / Spiel']],emp:'A, Figuren-Texte parallel',neu:'Die Welt zuerst, weil Gespräche, Dungeons und Bosse sich auf echte Orte beziehen. Die Figuren-Texte schreibe ich parallel, sie hängen kaum vom Code ab.',war:'Sonst baue ich Dinge zweimal.',kri:'Bei A siehst du lange nichts an Figuren und Bossen. Wenn dir das zu lang ist, ist C der Kompromiss.'},
+{id:'P2',t:'Arbeitsweise',p:'kern',neu:'Jede Etappe wird in Teilabnahmen zerlegt. Weltgen-Änderungen gelten über eine neue Generator-Version, Fortschritt und Inventar bleiben. Nichts Ungeprüftes gilt als fertig; was offen ist, steht im Bericht.',war:'Hoher Anspruch ohne Überraschungen.'},
+]},
+];
+
+// ===================================================================== Abstimmung (localStorage)
+const KEY='bc_pocket30_v1';let V={};try{V=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}window.__votes=V;stats()};window.__votes=V;
+const PRI={kern:['t-kern','Kern'],wichtig:['t-wichtig','Wichtig'],opt:['t-opt','Optional']};
+const MOCK={S1:mockS1,W3:mockW3,H:mockH,BO:mockBO,N3:mockN3};
+let onlyOpen=false;
+function render(){const C=document.getElementById('content'),Nv=document.getElementById('nav');let h='',nv='<div class="fl">ABSCHNITTE</div>';
+ for(const s of S){h+=`<h2 id="s${s.no}"><span class="no">${s.no}</span>${s.title}</h2><p class="sec-intro">${s.intro}</p>`;if(s.extra)h+=s.extra();
+  for(const p of s.pts){const pr=PRI[p.p]||PRI.opt;h+=`<div class="pt" id="p-${p.id}" data-id="${p.id}"><div class="pt-h"><span class="id">${p.id}</span><span class="tt">${p.t}</span><span class="tag ${pr[0]}">${pr[1]}</span>${p.auf?`<span class="tag t-auf">Aufwand: ${p.auf}</span>`:''}</div><div class="pt-b">
+   ${p.ist?`<div class="row"><div class="l ist">HEUTE</div><div>${p.ist}</div></div>`:''}
+   <div class="row"><div class="l neu">VORSCHLAG</div><div>${p.neu}</div></div>
+   ${p.war?`<div class="row"><div class="l war">WARUM</div><div>${p.war}</div></div>`:''}
+   ${p.kri?`<div class="row"><div class="l kri">SELBSTKRITIK</div><div>${p.kri}</div></div>`:''}
+   ${p.mock?`<div class="mock" id="mk-${p.id}"></div>`:''}
+   ${p.var?`<div class="vars"><span class="vl">Variante:</span>${p.var.map(v=>`<button class="vc" data-v="${v[0]}">${v[0]} · ${v[1]}</button>`).join('')}</div>`:''}
+   <div class="vote"><button class="vb g" data-s="gut">✓ Gut</button><button class="vb a" data-s="aend">~ Ändern</button><button class="vb n" data-s="nein">✗ Nicht gut</button>
+   ${p.emp?`<span class="emp">Meine Empfehlung: ${p.emp}</span>`:''}</div>
+   <textarea class="note" placeholder="Anmerkung (optional) …"></textarea></div></div>`}
+  nv+=`<a href="#s${s.no}" data-sec="${s.no}"><span>${s.no} · ${s.title}</span><small></small></a>`}
+ C.innerHTML=h;Nv.innerHTML=nv;
+ for(const s of S)for(const p of s.pts)if(p.mock){try{MOCK[p.mock](document.getElementById('mk-'+p.id))}catch(e){console.error(e)}}
+ document.querySelectorAll('.pt').forEach(el=>{const id=el.dataset.id,v=V[id]||(V[id]={});
+  el.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{v.s=v.s===b.dataset.s?undefined:b.dataset.s;sync(el);save()});
+  el.querySelectorAll('.vc').forEach(b=>b.onclick=()=>{v.v=v.v===b.dataset.v?undefined:b.dataset.v;sync(el);save()});
+  const ta=el.querySelector('.note');ta.value=v.n||'';ta.oninput=()=>{v.n=ta.value;save()};sync(el)});stats()}
+function sync(el){const v=V[el.dataset.id]||{};el.classList.remove('v-gut','v-aend','v-nein');if(v.s)el.classList.add('v-'+v.s);
+ el.querySelectorAll('.vb').forEach(b=>b.classList.toggle('on',b.dataset.s===v.s));el.querySelectorAll('.vc').forEach(b=>b.classList.toggle('on',b.dataset.v===v.v));
+ el.style.display=onlyOpen&&v.s?'none':''}
+function stats(){let n=0,d=0,c={gut:0,aend:0,nein:0};for(const s of S){let sn=0,sd=0;for(const p of s.pts){n++;sn++;const v=V[p.id];if(v&&v.s){d++;sd++;c[v.s]++}}
+  const a=document.querySelector(`nav a[data-sec="${s.no}"] small`);if(a){a.textContent=sd+'/'+sn;a.classList.toggle('done',sd===sn)}}
+ document.getElementById('cnt').textContent=d+' / '+n+' bewertet';
+ document.getElementById('bar').innerHTML=`<i style="width:${c.gut/n*100}%;background:#5a9a40"></i><i style="width:${c.aend/n*100}%;background:#c0922e"></i><i style="width:${c.nein/n*100}%;background:#a8402e"></i>`}
+function exportText(){const L=['Pocket-Grundüberarbeitung – Abstimmung ('+new Date().toLocaleString('de-DE')+')'],SN={gut:'Gut',aend:'Ändern',nein:'Nicht gut'};
+ for(const s of S)for(const p of s.pts){const v=V[p.id]||{};if(!v.s&&!v.v&&!v.n)continue;L.push(p.id+' '+p.t+': '+(SN[v.s]||'—')+(v.v?' · Variante '+v.v:'')+(v.n?' · „'+v.n.trim()+'“':''))}
+ const open=S.flatMap(s=>s.pts).filter(p=>!(V[p.id]||{}).s).map(p=>p.id);if(open.length)L.push('Offen: '+open.join(', '));return L.join('\n')}
+document.getElementById('bExport').onclick=()=>{const t=exportText();document.getElementById('out').value=t;document.getElementById('modal').style.display='flex';try{navigator.clipboard.writeText(t)}catch(e){}};
+document.getElementById('bClose').onclick=()=>document.getElementById('modal').style.display='none';
+document.getElementById('bFilter').onclick=e=>{onlyOpen=!onlyOpen;e.target.textContent=onlyOpen?'Alle zeigen':'Nur offene';document.querySelectorAll('.pt').forEach(sync)};
+window.__export=exportText;
+render();
+</script></body></html>

@@ -1,0 +1,419 @@
+[
+ {
+  "title": "Brix · Glut",
+  "tag": "PixelLab v3, 64 px",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/hero_brix.png",
+    "cells": [
+     [
+      0,
+      "Süden"
+     ],
+     [
+      8,
+      "Osten"
+     ],
+     [
+      4,
+      "Norden"
+     ],
+     [
+      8,
+      "Westen",
+      true
+     ],
+     [
+      12,
+      "Schlag"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/brix_a/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/brix_a/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/brix_a/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/brix_a/rot/west.png",
+      "Westen"
+     ]
+    ],
+    "anims": [
+     {
+      "label": "Laufen Süden (4 Bilder, Probe)",
+      "fps": 6,
+      "files": [
+       "../assets/sprites/v2/brix_a/anim/walk4/south/frame_000.png",
+       "../assets/sprites/v2/brix_a/anim/walk4/south/frame_001.png",
+       "../assets/sprites/v2/brix_a/anim/walk4/south/frame_002.png",
+       "../assets/sprites/v2/brix_a/anim/walk4/south/frame_003.png"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "neu B (Chibi, günstiger Standard-Modus – nur zum Vergleich)",
+    "files": [
+     [
+      "../assets/sprites/v2/brix_b/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/brix_b/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/brix_b/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/brix_b/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Mira · Flut",
+  "tag": "PixelLab v3, 64 px",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/hero_mira.png",
+    "cells": [
+     [
+      0,
+      "Süden"
+     ],
+     [
+      8,
+      "Osten"
+     ],
+     [
+      4,
+      "Norden"
+     ],
+     [
+      8,
+      "Westen",
+      true
+     ],
+     [
+      12,
+      "Schlag"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/mira_a/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/mira_a/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/mira_a/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/mira_a/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Volt · Blitz",
+  "tag": "PixelLab v3, 64 px",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/hero_volt.png",
+    "cells": [
+     [
+      0,
+      "Süden"
+     ],
+     [
+      8,
+      "Osten"
+     ],
+     [
+      4,
+      "Norden"
+     ],
+     [
+      8,
+      "Westen",
+      true
+     ],
+     [
+      12,
+      "Schlag"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/volt_a/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/volt_a/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/volt_a/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/volt_a/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Fern · Moos",
+  "tag": "PixelLab v3, 64 px",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/hero_fern.png",
+    "cells": [
+     [
+      0,
+      "Süden"
+     ],
+     [
+      8,
+      "Osten"
+     ],
+     [
+      4,
+      "Norden"
+     ],
+     [
+      8,
+      "Westen",
+      true
+     ],
+     [
+      12,
+      "Schlag"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/fern_a/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/fern_a/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/fern_a/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/fern_a/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ältester",
+  "tag": "Bewohner · PixelLab v3, 64 px",
+  "note": "Bisher hat jeder Bewohner nur eine Vorderansicht (Ruhe + Winken). Neu: 4 Ansichten, beschrieben nach Brams Standard (großer runder Kopf, Augen, Pony, Haut).",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/npcs1.png",
+    "cells": [
+     [
+      0,
+      "Ruhe"
+     ],
+     [
+      1,
+      "Winken"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/npc_elder/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/npc_elder/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/npc_elder/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/npc_elder/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Schmiedin",
+  "tag": "Bewohner · PixelLab v3, 64 px",
+  "note": "Bisher hat jeder Bewohner nur eine Vorderansicht (Ruhe + Winken). Neu: 4 Ansichten, beschrieben nach Brams Standard (großer runder Kopf, Augen, Pony, Haut).",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/npcs1.png",
+    "cells": [
+     [
+      2,
+      "Ruhe"
+     ],
+     [
+      3,
+      "Winken"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/npc_smith/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/npc_smith/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/npc_smith/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/npc_smith/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Bäckerin",
+  "tag": "Bewohner · PixelLab v3, 64 px",
+  "note": "Bisher hat jeder Bewohner nur eine Vorderansicht (Ruhe + Winken). Neu: 4 Ansichten, beschrieben nach Brams Standard (großer runder Kopf, Augen, Pony, Haut).",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/npcs1.png",
+    "cells": [
+     [
+      4,
+      "Ruhe"
+     ],
+     [
+      5,
+      "Winken"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/npc_baker/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/npc_baker/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/npc_baker/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/npc_baker/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Wache",
+  "tag": "Bewohner · PixelLab v3, 64 px",
+  "note": "Bisher hat jeder Bewohner nur eine Vorderansicht (Ruhe + Winken). Neu: 4 Ansichten, beschrieben nach Brams Standard (großer runder Kopf, Augen, Pony, Haut).",
+  "variants": [
+   {
+    "name": "alt (im Spiel)",
+    "sheet": "../assets/sprites/npcs1.png",
+    "cells": [
+     [
+      12,
+      "Ruhe"
+     ],
+     [
+      13,
+      "Winken"
+     ]
+    ]
+   },
+   {
+    "name": "neu A",
+    "files": [
+     [
+      "../assets/sprites/v2/npc_guard/rot/south.png",
+      "Süden"
+     ],
+     [
+      "../assets/sprites/v2/npc_guard/rot/east.png",
+      "Osten"
+     ],
+     [
+      "../assets/sprites/v2/npc_guard/rot/north.png",
+      "Norden"
+     ],
+     [
+      "../assets/sprites/v2/npc_guard/rot/west.png",
+      "Westen"
+     ]
+    ]
+   }
+  ]
+ }
+]

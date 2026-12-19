@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Blickrichtung · Musterbogen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:40px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+.lead{color:var(--mu);max-width:920px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0}
+canvas{image-rendering:pixelated;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.obj{background:#1b1a1d;border:2px solid var(--lo);padding:8px}
+.obj h3{font:700 14px PixelFont,monospace;margin:0 0 6px;color:#f2e6c8}
+.row{display:flex;gap:4px}.cell{background:#3b5a3a;border:2px solid var(--lo)}.cell.new{background:#3b4a5a}
+.cap{font:11px PixelFont,monospace;color:var(--mu);text-align:center;margin-top:2px}
+.gates{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+</style></head><body><main>
+<h1>Blickrichtung <span>· Musterbogen</span></h1>
+<p class="lead">Bisher gab es von jedem Möbelstück nur das Vorderbild. Darum schaute ein Bett an der Westwand trotzdem nach Süden, und ein Marktstand auf der Südseite des Platzes drehte dem Platz den Rücken zu.
+Neu sind Seitenansichten (Blick nach Osten, nach Westen gespiegelt) und Rückansichten, per GPT im Stil der Vorderbilder erzeugt (5 Blätter, zusammen etwa 25 Cent).
+Grün hinterlegt ist das bisherige Bild, blau die neue Ansicht.</p>
+<div id="out"></div>
+</main>
+<script type="module">
+import { DECO, OBJ, PROPCELL } from '../js/data.js';
+import { VIEWS } from '../js/facing.js';
+import { grate } from '../js/facing_draw.js';
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?'+Date.now()});
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return [c,g]};
+const out=document.getElementById('out');
+
+// ------------------------------------------------------------------ Aufbereitung: Hintergrund weg, halbe Größe, Unterkante auf foot
+function prep(im,n,cell,tol){
+  const W=im.width,H=im.height,[c,g]=cnv(W,H);g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,W,H),p=d.data,bg=[0x2a,0x24,0x20],seen=new Uint8Array(W*H),q=[],cw=W/n;
+  const near=i=>Math.abs(p[i]-bg[0])+Math.abs(p[i+1]-bg[1])+Math.abs(p[i+2]-bg[2])<tol;
+  const push=(x,y)=>{const k=y*W+x;if(seen[k]||!near(k*4))return;seen[k]=1;q.push(k)};
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x0=i*cw,y0=j*cw;for(let k=0;k<cw;k++){push(x0+k,y0);push(x0+k,y0+cw-1);push(x0,y0+k);push(x0+cw-1,y0+k)}}
+  while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;p[k*4+3]=0;if(x>0)push(x-1,y);if(x<W-1)push(x+1,y);if(y>0)push(x,y-1);if(y<H-1)push(x,y+1)}
+  g.putImageData(d,0,0);
+  const frames=[],kk=cell/cw;
+  for(let m=0;m<n*n;m++){const x0=(m%n)*cw,y0=((m/n)|0)*cw;let a=1e9,b=1e9,e=-1,f=-1;
+    for(let y=4;y<cw-4;y++)for(let x=4;x<cw-4;x++)if(p[((y0+y)*W+x0+x)*4+3]>40){if(x<a)a=x;if(y<b)b=y;if(x>e)e=x;if(y>f)f=y}
+    const [t,tg]=cnv(cell,cell);frames.push(t);if(e<0)continue;
+    const dx=cell/2-(a+e+1)/2*kk,fy=cell-3-(f+1)*kk;tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';
+    tg.drawImage(c,x0,y0,cw,cw,Math.round(dx),Math.round(fy),Math.round(cw*kk),Math.round(cw*kk));
+    const td=tg.getImageData(0,0,cell,cell);for(let j=3;j<td.data.length;j+=4)td.data[j]=td.data[j]>=110?255:0;tg.putImageData(td,0,0)}
+  return frames;
+}
+function sheetOf(frames,cell,cols){const rows=Math.ceil(frames.length/cols),[c,g]=cnv(cols*cell,rows*cell),bbs=[];
+  frames.forEach((f,i)=>{g.drawImage(f,(i%cols)*cell,((i/cols)|0)*cell);const d=f.getContext('2d').getImageData(0,0,cell,cell).data;let a=1e9,b=1e9,e=-1,h=-1;for(let y=0;y<cell;y++)for(let x=0;x<cell;x++)if(d[(y*cell+x)*4+3]>40){if(x<a)a=x;if(y<b)b=y;if(x>e)e=x;if(y>h)h=y}bbs.push(e<0?[0,0,cell-1,cell-1]:[a,b,e,h])});
+  return {c,m:{cols,rows,cw:cell,ch:cell,meta:bbs}}}
+// Torbogen: größte dunkle Fläche in der unteren Hälfte, als Zeilen [y, x0, x1]. Erst um 4 px abtragen (die dunkle Kontur fällt weg,
+// der Tunnel bleibt), dann die gefundene Fläche um 4 px zurück wachsen lassen, nur über dunkle Pixel
+function archOf(f){const W=f.width,H=f.height,d=f.getContext('2d').getImageData(0,0,W,H).data,dk=new Uint8Array(W*H),dark=new Uint8Array(W*H),lab=new Int32Array(W*H).fill(-1),R=4;
+  for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];dk[i]=d[i*4+3]>200&&r+gg+b<120?1:0}
+  for(let y=R;y<H-R;y++)for(let x=R;x<W-R;x++){let ok=1;for(let b=-R;b<=R&&ok;b++)for(let a=-R;a<=R;a++)if(!dk[(y+b)*W+x+a]){ok=0;break}dark[y*W+x]=ok}
+  const grow=pts=>{const S=new Set(pts);for(const k of pts){const x=k%W,y=(k/W)|0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(dk[j])S.add(j)}}return [...S]};
+  let best=null;for(let s=0;s<W*H;s++){if(!dark[s]||lab[s]>=0)continue;const q=[s],pts=[];lab[s]=s;while(q.length){const k=q.pop();pts.push(k);const x=k%W,y=(k/W)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(dark[j]&&lab[j]<0){lab[j]=s;q.push(j)}}}
+    const cy=pts.reduce((m,k)=>m+((k/W)|0),0)/pts.length;if(cy<H*0.45)continue;if(!best||pts.length>best.length)best=pts}
+  if(!best)return [];best=grow(best);const rows=new Map();for(const k of best){const x=k%W,y=(k/W)|0;const r=rows.get(y);if(!r)rows.set(y,[x,x]);else{r[0]=Math.min(r[0],x);r[1]=Math.max(r[1],x)}}
+  const L=[...rows.entries()].sort((a,b)=>a[0]-b[0]).map(([y,[a,b]])=>[y,a,b]);
+  // Der schmale untere Teil des Bogens fällt beim Abtragen weg: Zeile für Zeile nach unten verlängern, solange dort Dunkel ist
+  for(let y=L[L.length-1][0]+1;y<H;y++){const [,a0,b0]=L[L.length-1];let a=1e9,b=-1;for(let x=Math.max(0,a0-2);x<=Math.min(W-1,b0+2);x++)if(dk[y*W+x]){a=Math.min(a,x);b=Math.max(b,x)}if(b-a<2)break;L.push([y,a,b])}
+  return L}
+
+// ------------------------------------------------------------------ Laden
+const [side,back,gw,gm,gk]=await Promise.all(['dir_side','dir_back','gate_wiese','gate_marmor','gate_kupfer'].map(n=>img('../art/gen/'+n+'.png')));
+const FS=prep(side,4,128,46),FB=prep(back,4,128,46),FG=[gw,gm,gk].flatMap(im=>prep(im,2,256,30));
+const SIDE=sheetOf(FS,128,4),BACK=sheetOf(FB,128,4),GATE=sheetOf(FG,256,4);
+GATE.m.arch={};FG.forEach((f,i)=>{if(i%4<3)GATE.m.arch[i]=archOf(f)});
+const meta=await (await fetch('../assets/sprites/meta.json?'+Date.now())).json(),SH={};
+const sheetImg=async n=>SH[n]||(SH[n]=await img('../assets/sprites/'+n+'.png'));
+const NEW={dir_side:FS,dir_back:FB};
+// Zelle zeichnen: Fußpunkt unten Mitte, Höhe h
+function drawTo(g,src,sx,sy,bb,W,H,h,flip){const bw=bb[2]-bb[0]+1,bh=bb[3]-bb[1]+1,k=h/bh;g.save();g.translate(W/2,0);if(flip)g.scale(-1,1);g.drawImage(src,sx+bb[0],sy+bb[1],bw,bh,Math.round(-bw*k/2),Math.round(H-4-bh*k),Math.round(bw*k),Math.round(bh*k));g.restore()}
+
+// ------------------------------------------------------------------ Möbel
+out.append(el('h2',null,'Möbel und Stände'));
+out.append(el('p','lead','Je Stück: das bisherige Vorderbild (Süden), dann Osten, Westen (gespiegelt) und Norden (Rückansicht). „–“ heißt: Dieses Stück wird nie so aufgestellt. Stühle und Bänke sind schon schräg gezeichnet; für Osten und Westen wird das Vorderbild gespiegelt.'));
+const grid=el('div','grid');out.append(grid);
+for(const [name,v] of Object.entries(VIEWS)){
+  const id=DECO[name]??OBJ[name],pc=PROPCELL[id];if(pc==null)continue;const [sh,ci]=Array.isArray(pc)?pc:['props',pc],m=meta[sh];if(!m)continue;
+  const im=await sheetImg(sh),sx=(ci%m.cols)*m.cw,sy=((ci/m.cols)|0)*m.ch,bb=m.meta[ci]||[0,0,m.cw-1,m.ch-1],H=96;
+  const box=el('div','obj');box.append(el('h3',null,name));const row=el('div','row');box.append(row);
+  const add=(lab,fn,isNew)=>{const w=el('div');const [c,g]=cnv(64,100);c.className='cell'+(isNew?' new':'');c.style.width='60px';if(fn)fn(g);w.append(c,el('div','cap',lab));row.append(w)};
+  const hh=Math.min(88,Math.max(40,(bb[3]-bb[1]+1)*(84/Math.max(bb[2]-bb[0]+1,bb[3]-bb[1]+1))));
+  add('Süden',g=>drawTo(g,im,sx,sy,bb,64,100,hh,false));
+  const vw=(s,flip)=>g=>{const F=NEW[s[0]][s[1]],b=(s[0]==='dir_side'?SIDE:BACK).m.meta[s[1]];drawTo(g,F,0,0,b,64,100,hh,flip)};
+  if(v.e){add('Osten',vw(v.e,false),1);add('Westen',vw(v.e,true),1)}
+  else if(v.art==='SW'){add('Osten',g=>drawTo(g,im,sx,sy,bb,64,100,hh,true));add('Westen',g=>drawTo(g,im,sx,sy,bb,64,100,hh,false))}
+  else if(v.art==='E'){add('Osten',g=>drawTo(g,im,sx,sy,bb,64,100,hh,false));add('Westen',g=>drawTo(g,im,sx,sy,bb,64,100,hh,true))}
+  else{add('Osten –',null);add('Westen –',null)}
+  if(v.n)add('Norden',vw(v.n,false),1);else add('Norden –',null);
+  grid.append(box)}
+
+// ------------------------------------------------------------------ Tore
+out.append(el('h2',null,'Stadttore'));
+out.append(el('p','lead','Bisher stand an jedem Tor dasselbe Bild mit geschlossenem Gitter, immer von vorn, auch an Ost- und Westmauern. Jetzt: Außenseite am Südtor, Innenseite am Nordtor, Seitenansicht an Ost- und Westtoren, für alle drei Völker mit Mauern. Das Fallgitter hebt sich, wenn man näher als 4,5 Felder herankommt. Hier läuft es zur Ansicht in Schleife.'));
+const NAMES=['Wiesenvolk','Marmorbund','Kupferbund'],SIDEDIR=['L','R','L'],gc=[];
+for(let st=0;st<3;st++){const p=el('div','panel');p.append(el('h3',null,NAMES[st]));const row=el('div','gates');p.append(row);out.append(p);
+  for(const [lab,col,flip] of [['Südtor (außen)',0,false],['Nordtor (innen)',1,false],['Westtor',2,SIDEDIR[st]==='R'],['Osttor',2,SIDEDIR[st]==='L'],['Vorlage: zu',3,false]]){
+    const w=el('div');const [c,g]=cnv(256,256);c.className='cell';c.style.width='200px';w.append(c,el('div','cap',lab));row.append(w);gc.push({g,st,col,flip,idx:st*4+col})}}
+const GC={};function frameCnv(i){return FG[i]}
+function tick(t){const o=(Math.sin(t/900)+1)/2;for(const q of gc){const {g,st,col,flip,idx}=q;g.clearRect(0,0,256,256);g.save();g.translate(128,0);if(flip)g.scale(-1,1);g.drawImage(FG[idx],-128,0);
+  if(col<3)g.drawImage(grate(st,col,Math.round(o*12),GATE.m),-128,0);g.restore()}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+// ------------------------------------------------------------------ Backen (von Claude aufgerufen): Bögen + Maße nach assets/sprites
+window.bake=async()=>{const res=[],M={};for(const [n,S] of [['dir_side',SIDE],['dir_back',BACK],['dir_gate',GATE]]){const r=await fetch('/__save/assets/sprites/'+n+'.png',{method:'POST',body:S.c.toDataURL('image/png')});M[n]=S.m;res.push(n+' '+r.status+' '+S.c.width+'x'+S.c.height)}
+  const r=await fetch('/__save/assets/sprites/dir_meta.json',{method:'POST',body:JSON.stringify(M)});res.push('dir_meta '+r.status);return res};
+window.SHEETS_={SIDE,BACK,GATE};
+</script>
+</body></html>

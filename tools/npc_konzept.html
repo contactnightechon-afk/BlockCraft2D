@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Eigene NPCs · Pixel-Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943;--gd:#79c05f;--bd:#d6583f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:40px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+h3{font:700 16px PixelFont,monospace;margin:4px 0 6px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:900px}
+.warn{color:#e8b86a}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0}
+canvas{image-rendering:pixelated;display:block}
+.figs{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fig{background:#3b5a3a;border:2px solid var(--lo);padding:6px}
+.fig.ref{background:#3a3d48}
+.cap{font:12px PixelFont,monospace;color:var(--mu);margin-top:4px;text-align:center}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:2px dashed #34353b}
+.vote .btn.g.on{background:#3d6b2a}.vote .btn.c.on{background:#8a3a26}
+.vote input{flex:1;min-width:220px;background:#111215;color:var(--tx);border:2px solid #2c2d33;padding:5px 8px;font:14px system-ui}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sheets canvas{width:100%}
+#exp{position:fixed;right:16px;bottom:16px}
+</style></head><body><main>
+<h1>Eigene <span>NPCs</span> · Würfelstil</h1>
+<p class="lead">Der Stil ist abgenommen: Figuren aus Würfeln, etwas chibi wie die Dorf-NPCs, düster über Farbe, Haltung und Tinte.
+Jede Figur hat zwei Bilder (64 × 64 Pixel) und ist fest auf die Höhe der Original-NPCs gerechnet: 58 Pixel, Füße auf derselben Linie. Im Spiel wird sie genauso groß gezeichnet wie alle anderen.
+Jedes Blatt ist ein einziges Bild in Qualität „low“ und kostet etwa 3 Cent. Links steht zum Vergleich ein Original, darunter die Figur in Spielgröße auf dem Dorfplatz. Nichts davon ist im Spiel eingebaut.</p>
+<div class="panel"><h3>Alle Blätter</h3><div class="sheets" id="sheet"></div></div>
+<div id="chars"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<script>
+'use strict';
+const store=JSON.parse(localStorage.bc_pocket_npc_v5||'{}');const save=()=>localStorage.bc_pocket_npc_v5=JSON.stringify(store);
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?'+Date.now()});
+function big(src,sx,sy,k,cls,cap){const d=document.createElement('div');d.className='fig '+(cls||'');const c=document.createElement('canvas');c.width=64*k;c.height=64*k;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,sx,sy,64,64,0,0,64*k,64*k);d.append(c);if(cap){const t=document.createElement('div');t.className='cap';t.textContent=cap;d.append(t)}return d}
+function vote(id,label){const v=store[id]||(store[id]={});const d=document.createElement('div');d.className='vote';
+ const mk=(t,c,val)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=()=>{v.v=v.v===val?'':val;save();upd()};return b};
+ const g=mk('Gut','g','g'),c=mk('Ändern','c','c'),n=document.createElement('input');n.placeholder='Anmerkung zu '+label+' …';n.value=v.n||'';n.oninput=()=>{v.n=n.value;save()};
+ const upd=()=>{g.classList.toggle('on',v.v==='g');c.classList.toggle('on',v.v==='c')};upd();const b=document.createElement('b');b.style.fontFamily='PixelFont';b.textContent=label;d.append(b,g,c,n);return d}
+const SHEETS={b2:['npc_block2.png',3,'Blatt 1 · Kiro und Cydan (abgenommener Stil)'],kult:['npc_kult.png',4,'Blatt 2 · Der Kult und Cydans Wandel'],story:['npc_story.png',4,'Blatt 3 · Figuren aus den Episoden'],momente:['npc_momente.png',4,'Blatt 4 · Abschied, Tod und Trauer']};
+const KU=[128,64,'Original: Kultist','m2'];
+const CH=[
+ ['b2','kiro','Kiro',0,0,'Junger Kultist, müde und trotzig. Dunkelblaue Würfelhaare (wie Mira, sie sind Geschwister), graue Kutte, lila Schärpe, hellblauer Knoten am Handgelenk, die schwarze Würfelkugel.',['wachsam','sieht den Knoten an'],KU],
+ ['b2','tod','Kiro · Tod',128,0,'Er bricht das Ritual: kniend, die Kugel springt und Licht tritt aus. Dann liegt er still da, die Splitter neben ihm.',['kniend','liegend'],KU],
+ ['b2','cydan','Cydan · der nette Nachbar',0,64,'Wie die Leute ihn kennen: Weste, Brot, graue Taschen, ein höfliches Lächeln. Im zweiten Bild fällt die Maske, und er starrt kalt.',['freundlich','Maske fällt'],[128,128,'Original: Gelehrter','n1']],
+ ['b2','verschlungen','Cydan · vom Schwarz zerfressen',128,64,'Die Hälfte des Körpers aus schwarzen Tinten-Würfeln, weiß leuchtende Augen, eckige Tropfen.',['gebeugt','greift nach dir'],[0,128,'Original: Skelettmagier','m5']],
+ ['b2','wache','Kult-Wache',0,128,'Helm mit Stoffmaske, Laterne mit schwarzer Flamme.',['stehen','Laterne hoch'],KU],
+ ['b2','grauer','Ein Grauer',128,128,'Ein Mensch, dem Cydans „Hilfe“ die Farbe genommen hat: alles grau, leere Augen, hängende Schultern.',['stehen','schlurfen']],
+ ['kult','prophet','Cydan · der Prophet',0,0,'Helle Kutte mit lila Borte, Stab mit schwarzem Tintentropfen, eine Hand schon schwarz. Erst ruhig, dann predigend mit offenen Armen.',['ruhig','predigt'],[0,128,'Original: Skelettmagier','m5']],
+ ['kult','bruch','Cydan · der Bruch',128,0,'Schwarze Adern im Gesicht, das Lächeln zu breit, dann schreit er mit erhobenen Armen, Tinte tropft.',['starr','Schrei']],
+ ['kult','akolyth','Kult-Akolyth',0,64,'Jetzt mit Kapuze: weiße Stoffmaske, lila Schärpe, Laterne mit schwarzer Flamme.',['stehen','Laterne hoch'],KU],
+ ['kult','hauptmann','Kult-Hauptmann',128,64,'Lederrüstung unter der Kutte, lila Kriegsbemalung, ein riesiger Pinsel als Waffe, von dem Tinte tropft.',['Wache','Schwung'],[0,64,'Original: Ritter','m2']],
+ ['kult','malerin','Kult-Malerin',0,128,'Sie macht die Herzen grau: Eimer mit grauer Farbe, langer Pinsel, graue Spritzer auf der Kleidung.',['stehen','malt']],
+ ['kult','kirokampf','Kiro im Duell',128,128,'Für die sechs Rivalenkämpfe: Kampfhaltung, dann knistert die Kugel vor schwarzen Würfelfunken.',['Haltung','Zauber'],KU],
+ ['kult','graukind','Ein graues Kind',0,192,'Kleiner als die Erwachsenen, mit grauer Stoffpuppe.',['stehen','schaut hoch']],
+ ['kult','jungcydan','Cydan früher (Rückblende)',128,192,'Vor zwanzig Jahren: ein armer Händler mit schwerem Rucksack, der in einer Basaltspalte den schwarzen Splitter findet.',['müde','findet den Splitter'],[128,64,'Original: Händler','n1']],
+ ['story','oskar','Oskar',0,0,'Moorherz: der alte Mann, der seit Monaten seine Frau sucht. Regencape, Hut, Laterne.',['stehen','sucht']],
+ ['story','wenna','Wenna',128,0,'Moorherz: Oskars Frau, grau geworden. Im zweiten Bild kehrt für einen Moment Farbe in ihre Augen zurück („Für einen Moment war sie da.“).',['grau','ein Moment Farbe']],
+ ['story','henne','Henne',0,64,'Gezeitenherz: die alte Leuchtturmwärterin mit roter Nase, Flasche und Laterne, später mit dem Logbuch.',['Lampe und Flasche','Logbuch']],
+ ['story','ilse','Ilse',128,64,'Frostherz: die Frostkönigin mit Eiswürfel-Krone, die das Fest aus Angst einfror.',['stehen','Frost']],
+ ['story','echo','Echo des Orgelbauers',0,128,'Geisterherz: Volts Vater, durchscheinend blau, die Füße zerfallen in Würfel.',['stehen','winken']],
+ ['story','taro','Taro (Kiro als Kind)',128,128,'Rückblende in die Sturmnacht: gelber Regenmantel, barfuß, derselbe Schopf, der Knoten am Handgelenk.',['stehen','winken']],
+ ['story','erster','Ein erster gemalter Mensch',0,192,'Geisterherz: ein Echo aus der Malerzeit, unfertig skizziert, die Füße fehlen. Er lacht und fragt, ob Brix ihm diesmal die Füße fertig malt.',['stehen','lacht']],
+ ['story','taenzerin','Eingefrorene Tänzerin',128,192,'Frostherz: mitten im Tanz im Eisblock gefangen, dann bricht das Eis.',['eingefroren','Eis bricht']],
+ ['momente','allein','Kiro allein',0,0,'Er sitzt allein, die Knie umschlungen, und schaut auf den Knoten. Dann vergräbt er das Gesicht.',['sitzt','weint'],KU],
+ ['momente','abschied','Kiro · Abschied',128,0,'„Halt den mal kurz. Ich hol ihn mir wieder.“ Er gibt Mira den Knoten und geht, ohne sich umzudrehen.',['gibt den Knoten','dreht sich weg'],KU],
+ ['momente','letzter','Kiros letzter Kampf',0,64,'Verletzt, die Kutte zerrissen, er hält die Kugel hoch, bis sie in Licht zerbricht. Im zweiten Bild sind die Haare runder geraten als sonst.',['hält die Kugel','sie zerbricht'],KU,1],
+ ['momente','grab','Kiros Grab',128,64,'Ein schiefes Holzgrab mit dem Knoten und den Splittern der Kugel, später mit Blumen. Das Holz ist ein Kreuz geworden. Für unsere Welt mit dem Maler würde ich es in einen schlichten Pfahl ändern.',['frisch','später, mit Blumen'],null,1],
+ ['momente','ansel','Ansel schreibt',0,128,'Für die Briefe: Ansel am Schreibtisch, dann mit dem fertigen Brief und Pips, dem Botenvogel.',['schreibt','Brief fertig'],[0,0,'Original: Ansel','n1']],
+ ['momente','menge','Graue Gläubige',128,128,'Für Akt III, wenn die Welt auf Cydan hereinfällt: kniend im Gebet, dann niedergeworfen.',['betet','wirft sich nieder']],
+ ['momente','ende1','Cydan · am Abgrund',0,192,'Fast ganz aus Tinte, nur noch ein halbes Gesicht. Dann reißt seine menschliche Hand sich heraus.',['fast ganz Schwarz','reißt sich heraus'],[0,128,'Original: Skelettmagier','m5']],
+ ['momente','ende2','Cydan · danach',128,192,'Der Mensch, der übrig bleibt: in Lumpen auf dem Boden, starrt auf seine leeren Hände, dann weint er.',['leere Hände','weint']]];
+(async()=>{
+ await document.fonts.load('16px PixelFont');
+ const [npc,bg,m2,m5]=await Promise.all([img('../assets/sprites/npcs1.png'),img('szenen_bg1.png'),img('../assets/sprites/monsters2.png'),img('../assets/sprites/monsters5.png')]);
+ const REFIMG={n1:npc,m2,m5},SI={};
+ for(const k in SHEETS){const [f,rows,title]=SHEETS[k];SI[k]=await img(f);const sh=document.createElement('canvas');sh.width=1024;sh.height=256*rows;const sg=sh.getContext('2d');sg.imageSmoothingEnabled=false;sg.fillStyle='#3b5a3a';sg.fillRect(0,0,1024,256*rows);sg.drawImage(SI[k],0,0,1024,256*rows);const d=document.createElement('div');d.append(sh);const t=document.createElement('div');t.className='cap';t.textContent=title;d.append(t);document.getElementById('sheet').append(d)}
+ const root=document.getElementById('chars');let last='';
+ for(const [sk,id,name,sx,sy,txt,labs,rf,warn] of CH){const st=SI[sk];
+  if(sk!==last){last=sk;const h=document.createElement('h2');h.textContent=SHEETS[sk][2];root.append(h)}
+  const pan=document.createElement('div');pan.className='panel';pan.innerHTML=`<h3>${name}</h3>`;const p=document.createElement('p');p.className='lead'+(warn?' warn':'');p.style.margin='0 0 10px';p.textContent=txt;pan.append(p);
+  const row=document.createElement('div');row.className='figs';
+  row.append(big(npc,0,0,4,'ref','Original: Ansel'));if(rf&&!(rf[3]==='n1'&&rf[0]===0&&rf[1]===0))row.append(big(REFIMG[rf[3]],rf[0],rf[1],4,'ref',rf[2]));
+  row.append(big(st,sx,sy,4,'',labs[0]),big(st,sx+64,sy,4,'',labs[1]));
+  const sm=document.createElement('div');sm.className='fig';const c1=document.createElement('canvas');c1.width=192;c1.height=64;const g1=c1.getContext('2d');g1.drawImage(npc,0,0,64,64,0,0,64,64);g1.drawImage(st,sx,sy,64,64,64,0,64,64);g1.drawImage(st,sx+64,sy,64,64,128,0,64,64);sm.append(c1);const t=document.createElement('div');t.className='cap';t.textContent='1 : 1';sm.append(t);row.append(sm);
+  pan.append(row);
+  const w=document.createElement('canvas');w.width=480;w.height=220;w.style.width='960px';w.style.maxWidth='100%';w.style.marginTop='10px';w.style.border='2px solid #0d0e10';const g=w.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(bg,270,98,480,220,0,0,480,220);
+  g.drawImage(st,sx,sy,64,64,(590-270)-20,(228-98)-38,40,40);
+  pan.append(w);const cp=document.createElement('div');cp.className='cap';cp.style.textAlign='left';cp.textContent='Im Spiel: neben Ansel auf dem Dorfplatz, so groß wie im Spiel';pan.append(cp);
+  pan.append(vote(id,name));root.append(pan)}
+ window.__export=()=>{const L=['Eigene NPCs · Würfelstil'];for(const [,id,name] of CH){const s=store[id]||{};L.push(`${name}: ${s.v==='g'?'Gut':s.v==='c'?'Ändern':'—'}${s.n?' – '+s.n:''}`)}return L.join('\n')};
+ document.getElementById('exp').onclick=async()=>{const t=__export();try{await navigator.clipboard.writeText(t);document.getElementById('exp').textContent='Kopiert ✓'}catch(e){prompt('Ergebnis:',t)}setTimeout(()=>document.getElementById('exp').textContent='Ergebnis kopieren',1500)};
+})();
+</script></body></html>

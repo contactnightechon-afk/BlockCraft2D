@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Sprites – alt gegen neu (PixelLab)</title>
+<style>
+body{margin:0;background:#17141f;color:#e8e2d4;font:14px/1.45 system-ui,sans-serif;padding:18px 26px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px;color:#ffd27a}
+p.n{color:#b8b0a0;margin:2px 0 10px;max-width:980px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.box{background:#211d2b;border:1px solid #3a3446;padding:10px 12px;border-radius:4px}
+.box h3{margin:0 0 6px;font-size:13px;color:#cfc6b6;font-weight:600}
+.lab{font-size:11px;color:#9a917f;text-align:center}
+canvas{image-rendering:pixelated;display:block}
+.cells{display:flex;gap:6px;align-items:flex-end}
+.tag{display:inline-block;background:#3a2f1a;color:#ffd27a;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:6px}
+</style></head><body>
+<h1>Sprites – alt gegen neu</h1>
+<p class="n">Links der jetzige Stand aus dem Spiel, rechts die PixelLab-Entwürfe. Oben jeweils in Spielgröße auf Gras (Maßstab 0,62 wie im Spiel, Licht von oben links), dann doppelte Spielgröße (wie mit Zoom am Handy), darunter 3× vergrößert. Ansichten: Süden, Osten, Norden, Westen. Es ist noch nichts eingebaut.</p>
+<div id="out"></div>
+<script>
+const L = s => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s + '?' + Date.now(); });
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return c; };
+let GRASS;
+function grassBg(g, w, h) { for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = ((x * 7 + y * 13) ^ (x * y)) % 5; g.fillStyle = ['#5d9a3e', '#64a344', '#578f3a', '#6aa848', '#5f9c40'][v]; g.fillRect(x, y, 4, 4); } }
+// Zeichnet eine Bildquelle (img + Ausschnitt) mit Fußpunkt unten-mittig
+function bbox(img, sx, sy, w, h) { const c = mk(w, h), g = c.getContext('2d'); g.drawImage(img, sx, sy, w, h, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? [0, 0, w - 1, h - 1] : [x0, y0, x1, y1]; }
+function cellsView(list, scale, bg) { // list: [{img,sx,sy,w,h,label,flip}]
+  const wrap = document.createElement('div'); wrap.className = 'cells';
+  for (const q of list) {
+    const d = document.createElement('div'); if (!q.img) { d.innerHTML = '<div class="lab">fehlt</div>'; wrap.append(d); continue; }
+    const W = Math.round(q.w * scale) + 8, H = Math.round(q.h * scale) + 8, c = mk(W, H), g = c.getContext('2d');
+    if (bg) grassBg(g, W, H);
+    const b = bbox(q.img, q.sx, q.sy, q.w, q.h), mid = (b[0] + b[2] + 1) / 2, foot = b[3] + 1;
+    const X = W / 2, Y = H - 4;
+    if (bg) { g.fillStyle = 'rgba(20,14,40,.3)'; g.beginPath(); g.ellipse(X, Y, 9 * scale / 0.62 * 0.62, 3.5, 0, 0, 7); g.fill(); }
+    g.save(); g.translate(Math.round(X), Math.round(Y)); if (q.flip) g.scale(-1, 1);
+    g.drawImage(q.img, q.sx, q.sy, q.w, q.h, Math.round(-mid * scale), Math.round(-foot * scale), q.w * scale, q.h * scale); g.restore();
+    d.append(c); const l = document.createElement('div'); l.className = 'lab'; l.textContent = q.label; d.append(l); wrap.append(d);
+  }
+  return wrap;
+}
+async function main() {
+  const man = await fetch('sprites_vergleich.json?' + Date.now()).then(r => r.json());
+  const out = document.getElementById('out');
+  for (const e of man) {
+    const h = document.createElement('h2'); h.innerHTML = e.title + (e.tag ? '<span class="tag">' + e.tag + '</span>' : ''); out.append(h);
+    if (e.note) { const p = document.createElement('p'); p.className = 'n'; p.textContent = e.note; out.append(p); }
+    const row = document.createElement('div'); row.className = 'row'; out.append(row);
+    for (const v of e.variants) {
+      const box = document.createElement('div'); box.className = 'box'; box.innerHTML = '<h3>' + v.name + '</h3>'; row.append(box);
+      let list;
+      if (v.sheet) { const im = await L(v.sheet); list = v.cells.map(([i, lab, fl]) => ({ img: im, sx: (i % 4) * 64, sy: Math.floor(i / 4) * 64, w: 64, h: 64, label: lab, flip: fl })); }
+      else { list = []; for (const [f, lab] of v.files) { const im = await L(f); list.push({ img: im, sx: 0, sy: 0, w: im ? im.width : 64, h: im ? im.height : 64, label: lab }); } }
+      box.append(cellsView(list, 0.62, true));
+      box.append(cellsView(list, 1.24, true));
+      box.append(cellsView(list, 3, false));
+      if (v.anims) for (const a of v.anims) { // Animation: Bildfolge abspielen
+        const ims = []; for (const f of a.files) ims.push(await L(f));
+        const ok = ims.filter(Boolean); if (!ok.length) continue;
+        const w = ok[0].width, hh = ok[0].height, c = mk(w * 3, hh * 3), g = c.getContext('2d'); const l = document.createElement('div'); l.className = 'lab'; l.textContent = a.label;
+        const d = document.createElement('div'); d.style.display = 'inline-block'; d.style.marginRight = '10px'; d.append(c, l); box.append(d);
+        let k = 0; setInterval(() => { g.clearRect(0, 0, c.width, c.height); g.drawImage(ok[k % ok.length], 0, 0, w * 3, hh * 3); k++; }, 1000 / (a.fps || 10));
+      }
+    }
+  }
+}
+main();
+</script></body></html>

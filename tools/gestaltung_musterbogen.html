@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Musterbogen Gestaltung</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="abstimmung.css">
+</head><body><main>
+<h1>Musterbogen <span>Gestaltung</span></h1>
+<p class="lead">Vier Stellen aus dem Bilder-Rundgang, die nicht schön genug sind. Je Stelle: so sieht es heute aus, dazu die Varianten. Bitte je Punkt eine Variante wählen
+(„Diese nehmen“), dann ✓ / ~ / ✗ und gern einen Kommentar. Unten rechts „Ergebnis kopieren“ und mir schicken. <b>Gebaut wird erst nach deiner Wahl.</b></p>
+<div class="note">Nacht-Bilder sind echte Aufnahmen aus dem Spiel (nur die Stärke und Farbe der Nacht verstellt). Kristall, Herz-Höfe und Rätselplätze sind KI-Entwürfe als Zielbild:
+nach der Wahl zeichne ich sie als echte Spielgrafik in genau diesem Stil nach und lege dir die fertigen Kacheln noch einmal zum Abnicken vor.</div>
+<p class="toc" id="toc"></p>
+<div id="punkte"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<div id="zoom"><img alt=""></div>
+<script>
+const K = 'konzept_bilder/', A = '../art/gen/';
+window.SEITE = { key: 'bc_pocket_musterbogen_gestaltung_v1', titel: 'Musterbogen Gestaltung', punkte: [
+ { id: 'nacht', t: '1 · Nacht', text: 'Heute ist 23 Uhr kaum dunkler als 18:30 – die Nacht hat keine Stimmung, Laternen und Lagerfeuer wirken nicht. Die Varianten verstellen nur Tiefe und Farbton der Nacht; Licht von Laternen, Feuer, Kristallen bleibt gleich und wirkt dadurch stärker.',
+   jetzt: [[K + 'nacht_abend.png', 'Startdorf 18:30'], [K + 'nacht_jetzt_dorf.png', 'Startdorf 23:00 (heute)'], [K + 'nacht_jetzt_land.png', 'Landschaft 23:00 (heute)']],
+   vars: [
+    { k: 'A', n: 'Mondblau', bilder: [[K + 'nacht_a_dorf.png', 'Dorf 23:00'], [K + 'nacht_a_land.png', 'Land 23:00']], p: 'Etwas dunkler (82 %), kühles Blau. Alles bleibt gut lesbar, Laternen setzen erste warme Inseln.' },
+    { k: 'B', n: 'Tiefe Nacht', bilder: [[K + 'nacht_b_dorf.png', 'Dorf 23:00'], [K + 'nacht_b_land.png', 'Land 23:00']], p: 'Deutlich dunkel (90 %), fast schwarzblau. Echte Nachtstimmung: man sieht vor allem, was beleuchtet ist – Fackel/Laterne werden wichtig.' },
+    { k: 'C', n: 'Mondlicht türkis', bilder: [[K + 'nacht_c_dorf.png', 'Dorf 23:00'], [K + 'nacht_c_land.png', 'Land 23:00']], p: 'Dunkel (85 %) mit grün-blauem Mondschein-Ton – märchenhafter, weniger „Filter“.' }],
+   frage: 'Eigene Idee dazu (sag, ob du das willst): nachts zusätzlich Glühwürmchen über Wiesen, leuchtende Fenster in Häusern und ein sanfter Lichtkegel um die Figur. Das kommt zu jeder Variante obendrauf.' },
+ { id: 'kristall', t: '2 · Kristall in Höhlen', text: 'Der Kristall-Block erscheint in Ebene 3–5 als flache, blasse Lila-Quadrate ohne Form. Daneben sieht man schon, wie schön die blauen Eiskristalle wirken – so plastisch soll auch der Kristall werden.',
+   jetzt: [[K + 'kristall_L3.png', 'Ebene 3'], [K + 'kristall_L4.png', 'Ebene 4'], [K + 'kristall_L5.png', 'Ebene 5']],
+   vars: [
+    { k: 'A', n: 'Amethyst-Büschel', ausschnitt: [A + 'mb_kristall.png', 0, 3], p: 'Stehende Kristallbüschel (1 und 2 Felder hoch) mit Facetten und lila Lichtfleck am Boden. Wirkt wie die Eiskristalle, nur in Lila/Magenta.' },
+    { k: 'B', n: 'Adern im Fels', ausschnitt: [A + 'mb_kristall.png', 1, 3], p: 'Der Block bleibt eine Felswand, aus der lila-türkise Splitter ragen. Dezenter, passt in jede Höhlenwand.' },
+    { k: 'C', n: 'Geoden', ausschnitt: [A + 'mb_kristall.png', 2, 3], p: 'Aufgebrochene graue Steinknollen mit leuchtendem Inneren, kleine Splitter drumherum. Am auffälligsten – ein echter Fund.' }] },
+ { id: 'herzen', t: '3 · Herz-Höfe', text: 'Alle acht Herzen stehen im gleichen Rechteck-Hof (Mauer, zwei Säulen, zwei blaue Feuer, Tor unten) – nur der Boden wechselt. Jedes Herz soll einen eigenen Ort bekommen.',
+   jetzt: [[K + 'herz_meadow.png', 'Wiese'], [K + 'herz_desert.png', 'Wüste'], [K + 'herz_snow.png', 'Schnee'], [K + 'herz_basalt.png', 'Basalt']],
+   vars: [
+    { k: 'A', n: 'Gewachsen aus der Landschaft', bild: A + 'mb_herzen_a.png', p: 'Jeder Hof hat die Form seiner Gegend: Blumenring (Wiese), Stege über Wasser (Sumpf), versunkenes Amphitheater (Wüste), Eisbögen am gefrorenen Teich (Schnee), Muschelspirale (Strand), Pilzring mit Runen (Mystisch).' },
+    { k: 'B', n: 'Alte Zeremonien-Grundrisse', bild: A + 'mb_herzen_b.png', p: 'Je Herz ein anderer geometrischer Grundriss aus altem Stein (Kreis, Kreuz, Stufen, Sechseck, Halbmond, Stern), von der Gegend überwachsen und teils verfallen.' },
+    { k: 'C', n: 'Mischung', p: 'Grundriss aus B (erkennbar „heiliger Ort“), Umgebung und Rand aus A (Wasser, Eis, Blumen, Pilze). Kein eigenes Bild – Mischung aus beiden oben.' }],
+   frage: 'Das Rätsel und der Herzstein in der Mitte bleiben gleich – es geht nur um Hof, Rand und Umgebung.' },
+ { id: 'raetsel', t: '4 · Rätselplätze', text: 'Die Rätselplätze sind harte graue Stein-Rechtecke mitten in der Wiese. Sie sollen weich in die Landschaft übergehen.',
+   jetzt: [[K + 'raetsel_plates.png', 'Druckplatten'], [K + 'raetsel_runes.png', 'Runensteine'], [K + 'raetsel_levers.png', 'Hebel'], [K + 'raetsel_bells.png', 'Glocken']],
+   vars: [
+    { k: 'A', n: 'Ausfransende Platten', ausschnitt: [A + 'mb_raetsel.png', 0, 3], p: 'Unregelmäßige alte Steinplatten, am Rand lösen sie sich in einzelne Steine auf; Gras und Moos in den Fugen, Blümchen.' },
+    { k: 'B', n: 'Runder Platz mit Einfassung', ausschnitt: [A + 'mb_raetsel.png', 1, 3], p: 'Runde Form, niedriger bemooster Steinrand, Kiesweg hinein, Büsche und Farne außen.' },
+    { k: 'C', n: 'Fast zugewachsen', ausschnitt: [A + 'mb_raetsel.png', 2, 3], p: 'Nur noch einzelne Platten schauen aus dichtem Gras und Klee; Pilzring und Wildblumen. Am natürlichsten, Rätselteile bleiben klar sichtbar.' }] }
+]};
+</script>
+<script src="abstimmung.js"></script>
+</body></html>

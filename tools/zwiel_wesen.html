@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Zwiel – Wesen (Musterbogen)</title>
+<style>
+  body { margin: 0; background: #0b1416; color: #d8efe6; font: 14px/1.45 "Trebuchet MS", sans-serif; }
+  header { padding: 22px 28px 8px; }
+  h1 { margin: 0 0 4px; font-size: 22px; color: #c6ff8a; letter-spacing: .5px; }
+  header p { margin: 0; color: #8fb8ad; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; padding: 16px 28px 40px; }
+  .card { background: #10201f; border: 1px solid #1f3c38; border-radius: 10px; padding: 14px; }
+  .card h2 { margin: 0; font-size: 17px; color: #e9fff4; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 8px; margin-left: 6px; vertical-align: 2px; }
+  .t1 { background: #23452f; color: #b8ff9a; } .t2 { background: #1d3d48; color: #9ae8ff; } .t3 { background: #3e2c4a; color: #e3b8ff; }
+  .card p { margin: 6px 0; color: #a9c9bf; font-size: 13px; }
+  .card b { color: #d8f5e9; font-weight: normal; }
+  canvas { image-rendering: pixelated; display: block; }
+  .stage { margin-top: 10px; border-radius: 6px; overflow: hidden; border: 1px solid #1f3c38; }
+  .strip { margin-top: 8px; overflow-x: auto; background: #081011; border-radius: 6px; padding: 6px; }
+  .lbl { font-size: 11px; color: #6f978c; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Zwiel – Wesen</h1>
+  <p>Sechs eigene Wesen, die nur während Zwiel erscheinen. Keine Kämpfe, keine Beute, keine Aufgaben – man begegnet ihnen. Jedes hat eine eigene Silhouette, Bewegung und Verhalten.
+     Pixel 1:1 wie im Spiel (32 px je Block), Licht von oben links, 1-px-Kontur, Dithering statt Verläufe. Oben die laufende Szene (3-fach), darunter die einzelnen Bilder (4-fach).</p>
+</header>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { loadData, DB } from './js/data.js';
+import { loadArt, floorImg, spriteImg } from './js/art.js';
+import * as W from './js/zwiel_wesen_art.js';
+
+await loadData(); await loadArt();
+const BUSH = spriteImg(122);
+const TAU = Math.PI * 2;
+const grid = document.getElementById('grid');
+const CARDS = [];
+function card(title, tier, text, sw, sh, draw, strip) {
+  const el = document.createElement('div'); el.className = 'card';
+  const tn = { 1: ['häufig', 't1'], 2: ['selten', 't2'], 3: ['äußerst selten', 't3'] }[tier];
+  el.innerHTML = `<h2>${title}<span class="tag ${tn[1]}">${tn[0]}</span></h2>${text}`;
+  const st = document.createElement('div'); st.className = 'stage'; const c = document.createElement('canvas'); c.width = sw; c.height = sh; c.style.width = sw * 3 + 'px'; c.style.height = sh * 3 + 'px'; st.append(c); el.append(st);
+  if (strip) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = 'Einzelbilder'; el.append(l); const s = document.createElement('div'); s.className = 'strip'; const sc = strip(); sc.style.width = sc.width * 4 + 'px'; sc.style.height = sc.height * 4 + 'px'; s.append(sc); el.append(s); }
+  grid.append(el); CARDS.push({ g: c.getContext('2d'), w: sw, h: sh, draw });
+}
+function ground(g, w, h, id, dark) {
+  for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) g.drawImage(floorImg(id, x / 32, y / 32, 0), x, y);
+  g.fillStyle = `rgba(12,40,36,${dark})`; g.fillRect(0, 0, w, h);
+}
+function row(imgs, gap = 4) { const w = imgs.reduce((s, i) => s + i.width + gap, 0), h = Math.max(...imgs.map(i => i.height)); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); let x = 0; for (const i of imgs) { g.drawImage(i, x, h - i.height); x += i.width + gap; } return c; }
+function glow(g, x, y, r, a) { // blockiges Leuchten wie im Spiel (Ringe, keine Verläufe)
+  for (let k = 3; k >= 1; k--) { g.fillStyle = `rgba(150,255,170,${a * 0.12})`; const rr = r * k / 3; for (let j = -rr; j <= rr; j += 2) { const s = Math.round(Math.sqrt(rr * rr - j * j) / 2) * 2; g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 2); } }
+}
+
+// 1 Schwebling
+card('Schwebling', 1, `<p><b>Wo:</b> zwischen Bäumen im Wald und auf Wiesen; eine bläulichere Form in Höhlen.</p>
+<p><b>Verhalten:</b> treibt in langsamen Zügen durch die Luft – zieht die Glocke zusammen, steigt, sinkt wieder. Hält inne, wenn eine Anomalie vorbeizieht, und pulst dann eine Lichtwelle auf den Boden. Leuchtet die Umgebung schwach an.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 479, 0.35); const f = Math.floor(t * 12) % W.SCHWEB_N; const x = 50 + Math.sin(t * 0.4) * 30, y = 30 + Math.sin(t * TAU / 2) * 4 - (f / W.SCHWEB_N) * 3; W.pixShadow(g, x, 100, 9, 2, 0.25); glow(g, x, y + 8, 26, 0.6); g.drawImage(W.schwebImg(f), Math.round(x - W.SCHWEB_CX), Math.round(y)); g.drawImage(W.schwebImg((f + 9) % W.SCHWEB_N, 1), 112, 40 + Math.round(Math.sin(t * 2.3) * 3)); },
+  () => row(Array.from({ length: 12 }, (_, i) => W.schwebImg(i * 2))));
+
+// 2 Stiller
+card('Der Stille', 3, `<p><b>Wo:</b> nur auf offenem Land (Wiese, Sand, Schnee, Hügel), immer weit weg – 12 bis 17 Blöcke.</p>
+<p><b>Verhalten:</b> steht still und wendet sich der Figur zu. Kein Gesicht. Ein kleiner Splitter kreist um ihn. Kommt man näher als etwa 9 Blöcke oder schaut man zu lange, löst er sich von oben nach unten in Funken auf. Höchstens einer je Zwiel, oft gar keiner.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 1, 0.45); const f = Math.floor(t * 6) % W.STILL_N, dis = Math.max(0, ((t % 9) - 6) / 2.2); W.pixShadow(g, 80, 100, 8, 2, 0.3 * (1 - dis)); g.drawImage(W.stillImg(f, Math.min(1, dis)), 80 - W.STILL_W / 2, 104 - W.STILL_H + 2); if (dis > 0 && dis < 1.2) { g.fillStyle = 'rgba(184,255,96,.9)'; for (let i = 0; i < 14; i++) { const s = (i * 7.31) % 1, h = (t * 30 + i * 13) % 40; g.fillRect(70 + s * 22, 100 - W.STILL_H + 8 + dis * 40 - h, 1, 1); } } },
+  () => row([...Array.from({ length: 8 }, (_, i) => W.stillImg(i * 2)), W.stillImg(0, 0.3), W.stillImg(0, 0.6), W.stillImg(0, 0.85)]));
+
+// 3 Schwarm
+const SW = Array.from({ length: 26 }, (_, i) => ({ x: 80 + Math.cos(i) * 30, y: 55 + Math.sin(i * 1.7) * 20, vx: 0, vy: 0, i }));
+card('Funkenzug', 1, `<p><b>Wo:</b> über Wasser, Ufern und in Höhlen.</p>
+<p><b>Verhalten:</b> 20–30 Lichtfunken als Schwarm. Sie fliegen gemeinsam, wenden alle zugleich – und ordnen sich dann für ein paar Sekunden zu einer Figur: Kreis, Dreieck, Spirale, Linie, Doppelring. Danach zerfällt die Ordnung wieder. Nähert man sich, weicht der ganze Zug in einem Bogen aus.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 479, 0.55); const ph = (t % 10), form = ph > 5 && ph < 9, kind = Math.floor(t / 10) % 4;
+    SW.forEach(m => { let tx, ty; const u = m.i / SW.length;
+      if (form) { const a = u * TAU + t * 0.4; if (kind === 0) { tx = 80 + Math.cos(a) * 30; ty = 55 + Math.sin(a) * 22; } else if (kind === 1) { const s = Math.floor(u * 3), q = (u * 3) % 1, P = [[80, 22], [112, 82], [48, 82]], A = P[s], B = P[(s + 1) % 3]; tx = A[0] + (B[0] - A[0]) * q; ty = A[1] + (B[1] - A[1]) * q; } else if (kind === 2) { const r = 6 + u * 34; tx = 80 + Math.cos(u * 14 + t) * r; ty = 55 + Math.sin(u * 14 + t) * r * 0.7; } else { tx = 30 + u * 100; ty = 55 + Math.sin(u * 12 + t * 2) * 6; } }
+      else { tx = 80 + Math.cos(t * 0.7 + u * 2) * 44; ty = 55 + Math.sin(t * 1.1 + u * 3) * 26; }
+      m.vx += ((tx - m.x) * 2.2 - m.vx * 1.6) / 60; m.vy += ((ty - m.y) * 2.2 - m.vy * 1.6) / 60; m.x += m.vx / 60 * 2; m.y += m.vy / 60 * 2; W.drawMote(g, m.x, m.y, m.vx, m.vy, 0.95, m.i % 5 === 0); }); },
+  null);
+
+// 4 Scheuling
+card('Scheuling', 2, `<p><b>Wo:</b> Wald und Waldrand.</p>
+<p><b>Verhalten:</b> ein Hirsch aus durchscheinendem Glas mit leuchtendem Herzen, Geweih aus Perlfäden und einem Schweif als Lichtfaden. Äst, hebt den Kopf, lauscht. Kommt man näher als 5 Blöcke, flackert es, zerspringt in Splitter und setzt sich 8–12 Blöcke weiter wieder zusammen – erst die Splitter, dann der Körper. Nach drei Sprüngen ist es fort.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 479, 0.4); const ph = t % 8; let pose = ph < 3 ? 'graze' : ph < 4.5 ? 'look' : 'walk', f = Math.floor(t * (pose === 'walk' ? 8 : 3)) % 4; const x = pose === 'walk' ? 40 + (ph - 4.5) * 14 : ph < 4.5 ? 40 : 89;
+    W.pixShadow(g, x + 20, 96, 12, 2, 0.3); g.drawImage(W.scheuImg(pose, f), Math.round(x), 96 - W.SCHEU_FOOT); },
+  () => row([W.scheuImg('idle', 0), W.scheuImg('look', 1), W.scheuImg('graze', 0), W.scheuImg('graze', 1), W.scheuImg('walk', 0), W.scheuImg('walk', 1), W.scheuImg('walk', 2), W.scheuImg('walk', 3)]));
+
+// 5 Moosgänger
+card('Moosgänger', 2, `<p><b>Wo:</b> wo Büsche wachsen – Wiese, Wald, Dschungel.</p>
+<p><b>Verhalten:</b> ein dichter Blätterhügel, der wie ein Busch wirkt. Bleibt man still in der Nähe stehen, weichen die Blätter auseinander und zwei leuchtende Augen schauen heraus. Dann hebt er sich auf vier dünne Glasbeine, tappt ein paar Schritte zu einer anderen Stelle und ist wieder Busch. Rennt man auf ihn zu, schließt er die Augen und bleibt Busch.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 1, 0.4); const ph = t % 10, rev = ph < 2 ? 0 : ph < 3.5 ? (ph - 2) / 1.5 : ph < 7 ? 1 : ph < 8.5 ? 1 - (ph - 7) / 1.5 : 0;
+    const x = ph < 4 ? 50 : ph < 7 ? 50 + (ph - 4) * 18 : 104; const f = ph > 4 && ph < 7 ? Math.floor(t * 8) % 4 : 0; W.drawMoss(g, x, 96, BUSH, rev, f, Math.floor(t * 3) % 7 === 0, 0.7, ph > 4 && ph < 7 ? 1 : 0); },
+  () => { const c = document.createElement('canvas'); c.width = 200; c.height = 52; const g = c.getContext('2d'); [0, 0.25, 0.6, 1].forEach((r, i) => W.drawMoss(g, 24 + i * 50, 48, BUSH, r, i, 0, 0.7)); return c; });
+
+// 6 Formhüter
+card('Formhüter', 3, `<p><b>Wo:</b> Wald, Hügel und tiefe Höhlen – nur, wenn Zwiel voll da ist.</p>
+<p><b>Verhalten:</b> ein schwebender Glaskörper mit Prismenkopf, Kristallschultern und einem drehenden Drahtwürfel im Herzen; statt Beinen wehen zwei Bänder. Geht langsam zur nächsten Anomalie, hebt die Arme und lässt sie über sich kreisen; die Form wechselt dabei ihre Gestalt. Dann lässt er sie weiterziehen und sucht die nächste. Beachtet die Figur kaum.</p>`,
+  160, 110, (g, t) => { ground(g, 160, 110, 479, 0.45); const ph = t % 9, tend = ph > 3 && ph < 8, f = Math.floor(t * 8) % W.HUET_N, x = 80, y = 100 - W.HUET_FOOT + Math.round(Math.sin(t * 2) * 1.5);
+    W.pixShadow(g, x, 101, 8, 2, 0.3); g.drawImage(W.huetImg(tend ? 'tend' : 'idle', f), x - 22, y);
+    const a = t * 1.4, ox = x + Math.cos(a) * (tend ? 10 : 34), oy = (tend ? 28 : 40) + Math.sin(a) * 4; glow(g, ox, oy, 16, 0.7); g.strokeStyle = '#b8ff60'; g.lineWidth = 1; g.strokeRect(Math.round(ox) - 3.5, Math.round(oy) - 3.5, 7, 7); },
+  () => row([...Array.from({ length: 4 }, (_, i) => W.huetImg('idle', i * 4)), ...Array.from({ length: 4 }, (_, i) => W.huetImg('tend', i * 4))]));
+
+const t0 = performance.now();
+(function loop() { const t = (performance.now() - t0) / 1000; for (const c of CARDS) { c.g.imageSmoothingEnabled = false; c.g.clearRect(0, 0, c.w, c.h); c.draw(c.g, t); } requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

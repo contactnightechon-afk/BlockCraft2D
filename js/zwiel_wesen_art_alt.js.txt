@@ -1,0 +1,329 @@
+// Zwiel-Wesen: handgesetzte Pixel-Sprites (1 Kunstpixel = 1 Spielpixel, Licht von oben links, 1-px-Kontur, Bayer-Dithering statt Verläufe).
+// Benutzt von zwiel_mobs.js (Spiel) und tools/zwiel_wesen.html (Musterbogen). Jedes Bild wird einmal gebacken und zwischengespeichert.
+const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export const bay = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+const hs = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const WC = {
+  ink: [8, 28, 32], deep: [16, 44, 46], deep2: [22, 56, 56], jade: [28, 104, 88], emer: [34, 170, 120], teal: [70, 206, 190],
+  lime: [168, 250, 84], limeD: [104, 178, 70], mint: [206, 255, 222], white: [244, 255, 240],
+  cL: [136, 236, 206], cLL: [178, 248, 228], cM: [54, 176, 146], cM2: [40, 140, 122], cD: [26, 106, 98], cDD: [18, 74, 72],
+  st0: [40, 50, 52], st1: [70, 84, 82], st2: [104, 120, 112], st3: [146, 160, 142], st4: [180, 192, 172], moss: [74, 122, 62], moss2: [104, 156, 74], lich: [186, 198, 120],
+};
+const TAU = Math.PI * 2;
+
+// ---------------------------------------------------------------- Pixelpuffer
+class PB {
+  constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8ClampedArray(w * h * 4); }
+  px(x, y, c, a = 1) {
+    x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h || a <= 0) return;
+    const d = this.d, o = (y * this.w + x) * 4, A = d[o + 3] / 255, na = a + A * (1 - a);
+    for (let i = 0; i < 3; i++) d[o + i] = (c[i] * a + d[o + i] * A * (1 - a)) / na;
+    d[o + 3] = na * 255;
+  }
+  al(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.d[(y * this.w + x) * 4 + 3] / 255; }
+  // 1-px-Kontur um alles, was deckend genug ist (4er-Nachbarschaft)
+  outline(c, a = 1, th = 0.3) {
+    const add = [];
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.al(x, y) < th && (this.al(x - 1, y) >= th || this.al(x + 1, y) >= th || this.al(x, y - 1) >= th || this.al(x, y + 1) >= th)) add.push(x, y);
+    for (let i = 0; i < add.length; i += 2) this.px(add[i], add[i + 1], c, a);
+  }
+  over(o, dx = 0, dy = 0) { for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const q = (y * o.w + x) * 4, a = o.d[q + 3] / 255; if (a > 0) this.px(x + dx, y + dy, [o.d[q], o.d[q + 1], o.d[q + 2]], a); } }
+  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.noCel = 1; c.getContext('2d').putImageData(new ImageData(this.d, this.w, this.h), 0, 0); return c; }
+}
+function line(pb, x0, y0, x1, y1, c, a = 1, dots = 0) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0;
+  for (;;) { if (!dots || n++ % 2 === 0) pb.px(x0, y0, c, a); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function inPoly(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function poly(pb, pts, c, a = 1, c2 = null, dth = 0.5) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) if (inPoly(pts, x + 0.5, y + 0.5)) pb.px(x, y, c2 && bay(x, y) < dth ? c2 : c, a);
+}
+const edges = (pb, pts, c, a) => { for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; line(pb, p[0], p[1], q[0], q[1], c, a); } };
+const mv = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+
+const CACHE = new Map();
+const memo = (k, f) => { let c = CACHE.get(k); if (!c) { c = f(); CACHE.set(k, c); } return c; };
+export function clearWesenArt() { CACHE.clear(); }
+
+// ---------------------------------------------------------------- Schwebling: durchscheinende Glocke mit Rippen, Innenglocke, Kern, Mundarmen und Perlfäden
+export const SCHWEB_N = 24, SCHWEB_W = 38, SCHWEB_H = 54, SCHWEB_CX = 19, SCHWEB_CY = 15;
+export function schwebImg(i, cave = 0) { return memo('sw' + i + cave, () => schweb(i, cave)); }
+function schweb(i, cave) {
+  const W = SCHWEB_W, H = SCHWEB_H, cx = SCHWEB_CX, cy = SCHWEB_CY, t = i / SCHWEB_N, c = 0.5 - 0.5 * Math.cos(t * TAU);
+  const pb = new PB(W, H), bell = new PB(W, H);
+  const rx = 13 - 2.6 * c, ry = 10.5 + 1.8 * c;
+  const E = cave ? [44, 150, 176] : WC.emer, J = cave ? [24, 86, 108] : WC.jade, T = cave ? [96, 206, 236] : WC.teal, D = cave ? [16, 50, 70] : WC.deep2;
+  // Perlfäden (hinter der Glocke): sechs dünne Fäden, Perlen alle 4 Pixel, leuchtende Spitze
+  [-0.86, -0.56, -0.26, 0.26, 0.56, 0.86].forEach((u, k) => {
+    const x0 = cx + u * rx * 0.92, y0 = cy + 2, len = 17 + 9 * (1 - Math.abs(u)) + 4 * c + (k % 2) * 3;
+    let px = x0;
+    for (let s = 0; s <= len; s++) {
+      const far = s / len, x = x0 + Math.sin(s * 0.36 - t * TAU + k * 1.3) * far * 3.4 + u * s * 0.15 * (1 - c), y = y0 + s;
+      if (far > 0.62 && bay(Math.round(x), y) > 1.25 - far) continue;
+      const bead = s > 2 && s % 4 === 0 && far < 0.85;
+      pb.px(x, y, bead ? (far < 0.5 ? WC.mint : T) : far < 0.45 ? T : J, bead ? 0.95 : 0.88 - far * 0.42);
+      if (bead && far < 0.5) { pb.px(x - 1, y, J, 0.6); pb.px(x + 1, y, J, 0.6); }
+      if (Math.abs(Math.round(x) - Math.round(px)) > 1) pb.px((x + px) / 2, y, J, 0.6);
+      px = x;
+      if (s === Math.floor(len)) { pb.px(x, y, WC.lime, 1); pb.px(x, y - 1, WC.limeD, 0.8); }
+    }
+  });
+  // zwei gekräuselte Mundarme in der Mitte
+  for (const sg of [-1, 1]) {
+    const len = 13 + 4 * c;
+    for (let s = 0; s <= len; s++) {
+      const y = cy + 1 + s, x = cx + sg * 1.6 + Math.sin(s * 0.55 - t * TAU * 1.3 + sg) * 1.7 * (s / len + 0.3);
+      const w = s < len * 0.75 ? 1 + (Math.sin(s * 1.3 + t * TAU * 2 + sg) > 0.2 ? 1 : 0) : 0;
+      for (let q = -w; q <= w; q++) pb.px(x + q, y, q === 0 ? (s % 3 === 0 ? WC.mint : T) : Math.abs(q) === 2 ? E : J, q === 0 ? 0.92 : 0.72);
+    }
+  }
+  // Glocke: Saum mit Bögen, Außenhaut gedithert, Innenglocke dunkler, Glanzbogen oben links
+  for (let y = Math.floor(cy - ry) - 1; y <= cy + 4; y++) for (let x = Math.floor(cx - rx) - 1; x <= Math.ceil(cx + rx) + 1; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy; let d;
+    if (dy > 0) { const yb = 0.8 + 1.8 * Math.abs(Math.sin((dx / rx) * Math.PI * 2.5 + t * TAU * 0.5)); if (dy > yb || Math.abs(dx) > rx * 0.97) continue; d = Math.max((dx / rx) ** 2, 0.82); }
+    else { d = (dx / rx) ** 2 + (dy / ry) ** 2; if (d >= 1) continue; }
+    const n = -dx / rx * 0.6 - dy / ry * 0.8, inner = dy < 0.6 && (dx / (rx * 0.6)) ** 2 + ((dy + 1.2) / (ry * 0.7)) ** 2 < 1;
+    let col, al;
+    if (d > 0.8) { col = n > 0.2 ? WC.mint : T; al = 0.96; }
+    else if (inner) { col = bay(x, y) < 0.3 + 0.2 * n ? J : D; al = 0.72; if ((dx / (rx * 0.6)) ** 2 + ((dy + 1.2) / (ry * 0.7)) ** 2 > 0.78) { col = T; al = 0.6; } }
+    else { col = bay(x, y) < 0.45 + 0.3 * n ? E : J; al = 0.58 + 0.15 * n; }
+    if (n > 0.48 && d > 0.48 && d < 0.68) { col = WC.mint; al = 0.92; }
+    if (n > 0.72 && d > 0.52 && d < 0.6) { col = WC.white; al = 1; }
+    bell.px(x, y, col, al);
+  }
+  bell.outline(WC.ink, 0.85);
+  // Rippen vom Scheitel zum Saum (gepunktet)
+  for (let r = 0; r < 7; r++) { const ex = cx + (r / 6 * 2 - 1) * rx * 0.82; line(bell, cx, cy - ry * 0.82, ex, cy - 0.5, T, 0.32, 1); }
+  // Lichter auf den Saumbögen
+  for (let x = Math.ceil(cx - rx + 1); x < cx + rx - 1; x += 3) { const dx = x + 0.5 - cx, yb = cy + Math.round(0.8 + 1.8 * Math.abs(Math.sin((dx / rx) * Math.PI * 2.5 + t * TAU * 0.5))); bell.px(x, yb, ((x / 3 + i / 3) | 0) % 2 ? WC.lime : WC.mint, 0.95); }
+  // Kern: kleine Raute in einem Leuchtring, wechselt die Form
+  const kx = cx, ky = Math.round(cy - ry * 0.38 + c);
+  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const r = Math.hypot(x, y); if (r > 2.4 && r < 4.6 && bay(kx + x, ky + y) < 0.4) bell.px(kx + x, ky + y, WC.lime, 0.3); }
+  const sq = (i >> 2) % 3;
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
+    const on = sq === 0 ? Math.abs(x) + Math.abs(y) <= 2 : sq === 1 ? Math.max(Math.abs(x), Math.abs(y)) <= 1 || (Math.abs(x) === 2 && y === 0) || (Math.abs(y) === 2 && x === 0) : (x === 0 || y === 0 || Math.abs(x) === Math.abs(y)) && Math.max(Math.abs(x), Math.abs(y)) <= 2;
+    if (on) bell.px(kx + x, ky + y, x === 0 && y === 0 ? WC.white : Math.abs(x) + Math.abs(y) <= 1 ? WC.mint : WC.lime, 1);
+  }
+  line(bell, kx - 1, ky + 3, cx - rx * 0.5, cy, WC.teal, 0.5, 1); line(bell, kx + 1, ky + 3, cx + rx * 0.5, cy, WC.teal, 0.5, 1);
+  pb.over(bell);
+  return pb.canvas();
+}
+
+// ---------------------------------------------------------------- Der Stille: Kapuze ohne Gesicht, Umhang mit Spange, Gewand mit Falten, Saum mit leuchtendem Muster
+export const STILL_N = 16, STILL_W = 32, STILL_H = 80;
+export function stillImg(i, dis = 0) { const q = Math.round(dis * 10); return memo('st' + i + '_' + q, () => still(i, q / 10)); }
+function still(i, dis) {
+  const W = STILL_W, H = STILL_H, cx = 16, t = i / STILL_N, pb = new PB(W, H), body = new PB(W, H);
+  const robeW = y => y < 36 ? 5.4 - (y - 20) * 0.04 : 4.8 + (y - 36) * 0.11;
+  const capeB = x => 31 + (1 - Math.min(1, Math.abs(x + 0.5 - cx) / 9)) * 5;
+  const reg = (x, y) => {
+    const dx = x + 0.5 - cx;
+    if ((dx - 0.3) ** 2 / 2.9 ** 2 + (y + 0.5 - 11.2) ** 2 / 3.9 ** 2 < 1) return 'face';
+    if (dx ** 2 / 5.3 ** 2 + (y + 0.5 - 10) ** 2 / 6.6 ** 2 < 1) return 'hood';
+    if (y >= 15 && y <= capeB(x)) { const w = y < 22 ? 4.6 + (y - 15) * 0.6 : 8.8 + (y - 22) * 0.03; if (Math.abs(dx) < w) return 'cape'; }
+    for (const s of [-1, 1]) { const ax = cx + s * (7.4 + (y - 30) * 0.05), w = 1.1 + (y - 30) * 0.04; if (y > 30 && y <= 46 && Math.abs(x + 0.5 - ax) < w) return y >= 44 ? 'cuff' : 'arm';
+      if (y > 46 && y <= 52) { const fx = Math.round(ax - 0.5); if ((y <= 47 && Math.abs(x - fx) <= 1) || (y > 47 && y <= 50 && (x === fx - 1 || x === fx + 1)) || (x === fx && y > 47 && y <= 52)) return 'hand'; } }
+    if (y >= 18 && y < H - 2) { const w = robeW(y); if (Math.abs(dx) < w && (y < H - 4 || hs(x, y, 7) < 0.72)) return 'robe'; }
+    return null;
+  };
+  const R = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) R[y * W + x] = reg(x, y);
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : R[y * W + x];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = at(x, y); if (!k) continue;
+    const dx = x + 0.5 - cx, right = !at(x + 1, y), left = !at(x - 1, y);
+    let col = WC.deep;
+    if (k === 'face') { col = [30, 66, 64]; if (!at(x, y - 1) || at(x, y - 1) === 'hood') col = [18, 46, 48]; else if (at(x, y - 2) === 'hood' && dx < 0) col = [40, 84, 78]; }
+    else if (k === 'hood') { if (dx < -2.6) col = WC.ink; if (y < 6 && dx < -0.5 && dx > -3.5) col = WC.deep2; if (at(x + 1, y) === 'face' || at(x - 1, y) === 'face' || at(x, y + 1) === 'face') col = WC.deep2; }
+    else if (k === 'cape') { if (dx < -4.5) col = WC.ink; const fold = Math.round(cx - 3 + (y - 15) * 0.2), fold2 = Math.round(cx + 3 - (y - 15) * 0.15); if (x === fold || x === fold2) col = WC.ink; else if (x === fold + 1 || x === fold2 + 1) col = WC.deep2; if (y >= capeB(x) - 1) col = WC.jade; }
+    else if (k === 'robe') { if (dx < -robeW(y) * 0.45) col = WC.ink; for (const f of [-2.4, 0.4, 3]) { const fx = Math.round(cx + f + Math.sin(y * 0.18 + f) * 0.9 + (y - 36) * f * 0.03); if (x === fx) col = WC.ink; else if (x === fx + 1 && y > 36) col = WC.deep2; }
+      if (y === 36 || y === 37) col = y === 36 ? WC.teal : WC.jade; if (y >= 36 && y <= 40 && x === cx + 2) col = WC.lime;
+      if (y >= H - 9 && y <= H - 7 && (x + (y - (H - 9)) * 2) % 5 === 0) col = WC.limeD; if (y === H - 6) col = WC.deep2; }
+    else if (k === 'arm') { col = left ? WC.ink : WC.deep; }
+    else if (k === 'cuff') col = WC.jade;
+    else if (k === 'hand') col = [64, 112, 98];
+    if (right && k !== 'hand' && k !== 'face') col = WC.teal; else if (!at(x + 2, y) && (k === 'robe' || k === 'cape' || k === 'hood')) col = WC.jade;
+    body.px(x, y, col, 1);
+  }
+  body.outline(WC.ink, 1);
+  body.px(cx, 16, WC.mint, 1); body.px(cx - 1, 17, WC.limeD, 1); body.px(cx, 17, WC.lime, 1); body.px(cx + 1, 17, WC.limeD, 1); body.px(cx - 2, 18, WC.jade, 1); body.px(cx - 1, 18, WC.limeD, 1); body.px(cx, 18, WC.limeD, 1); body.px(cx + 1, 18, WC.limeD, 1); body.px(cx + 2, 18, WC.jade, 1);
+  // kreisender Splitter (vorne/hinten)
+  const a = t * TAU, sx = cx + Math.cos(a) * 12, sy = 33 + Math.sin(a) * 2.8, front = Math.sin(a) > 0;
+  const shard = (pp, al) => { for (const [x, y, c] of [[1, -3, WC.mint], [0, -2, WC.lime], [1, -2, WC.white], [0, -1, WC.lime], [1, -1, WC.lime], [-1, 0, WC.limeD], [0, 0, WC.lime], [-1, 1, WC.limeD], [0, 1, WC.limeD], [-1, 2, WC.jade]]) pp.px(sx + x, sy + y, c, al); };
+  if (!front) shard(pb, 0.55);
+  pb.over(body);
+  if (front) shard(pb, 1);
+  // Auflösen: oben zuerst, im Bayer-Raster (die Funken fliegen in zwiel_mobs.js davon)
+  if (dis > 0) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (bay(x, y) * 0.75 + (y / H) * 0.35 < dis * 1.1) pb.d[(y * W + x) * 4 + 3] = 0;
+  return pb.canvas();
+}
+
+// ---------------------------------------------------------------- Scheuling: kleines Kristallwesen mit Splittermähne, leuchtendem Herz und Drahtgeweih (blickt nach rechts)
+export const SCHEU_W = 42, SCHEU_H = 44, SCHEU_FOOT = 42;
+export function scheuImg(pose, f = 0) { return memo('sc' + pose + f, () => scheu(pose, f)); }
+function scheu(pose, f) {
+  const pb = new PB(SCHEU_W, SCHEU_H), oy = 6, o = pts => mv(pts, 0, oy), C = WC;
+  // Beine mit Knie und Huf (hintere dunkler)
+  const step = pose === 'walk' ? [-2, 0, 2, 0][f % 4] : 0;
+  const legs = new PB(SCHEU_W, SCHEU_H);
+  for (const [x, s, col, kn, back] of [[7, -step, C.cD, C.cM2, 1], [20, step, C.cD, C.cM2, 1], [11, step, C.cM, C.cL, 0], [24, -step, C.cM, C.cL, 0]]) {
+    line(legs, x, 20 + oy, x + s * 0.4 - 1, 25 + oy, col); line(legs, x + 1, 20 + oy, x + s * 0.4, 24 + oy, col);
+    line(legs, x + s * 0.4 - 1, 25 + oy, x + s * 0.4 - 1, 26 + oy, col);
+    line(legs, x + s * 0.4 - 1, 26 + oy, x + s * 0.4, 28 + oy, kn);
+    line(legs, x + s * 0.4, 28 + oy, x + s, 34 + oy, back ? C.cDD : col);
+    legs.px(x + s, 35 + oy, C.ink); legs.px(x + s + 1, 35 + oy, C.ink); legs.px(x + s, 34 + oy, C.teal, 0.9);
+  }
+  const graze = pose === 'graze', bob = graze ? f % 2 : pose === 'walk' ? f % 2 : 0;
+  const body = [
+    [o([[9, 13], [14, 11], [17, 14], [12, 15]]), C.cLL],
+    [o([[14, 11], [21, 11], [25, 13], [17, 14]]), C.cL],
+    [o([[5, 17], [9, 13], [12, 15], [11, 21], [6, 21]]), C.cM],
+    [o([[12, 15], [17, 14], [18, 19], [11, 21]]), C.cM2],
+    [o([[17, 14], [25, 13], [26, 18], [22, 22], [18, 19]]), C.cM],
+    [o([[11, 21], [18, 19], [22, 22], [13, 23]]), C.cD],
+    [o([[5, 17], [1, 12], [4, 18]]), C.cL], [o([[5, 18], [1, 19], [5, 20]]), C.cM2],
+  ];
+  let H, ant, eye, mane, up = 0;
+  if (graze) {
+    H = [[o([[22, 14], [26, 13], [29, 19], [26, 20]]), C.cL], [o([[26, 20], [29, 19], [31, 21], [27, 23]]), C.cM2],
+      [o([[28, 20], [32, 21], [34, 24], [30, 24]]), C.cL], [o([[30, 24], [34, 24], [35, 26], [31, 27]]), C.cM], [o([[31, 27], [35, 26], [34, 28], [31, 28]]), C.cD], [o([[28, 20], [26, 18], [29, 21]]), C.cM2]];
+    ant = [[[29, 20], [27, 16], [25, 14]], [[27, 17], [28, 14]], [[26, 15], [24, 15]], [[31, 21], [34, 17], [36, 16]], [[34, 18], [33, 15]], [[35, 17], [37, 18]]];
+    eye = [32, 23]; mane = [[[23, 13], [22, 10], [25, 12]], [[25, 14], [25, 11], [27, 14]]];
+    H = H.map(([p, c], k) => [k >= 2 ? mv(p, 0, bob) : p, c]);
+  } else {
+    up = pose === 'look' ? -1 : 0;
+    H = [[o([[22, 15], [25, 7 + up], [27, 8 + up], [24, 16]]), C.cL], [o([[24, 16], [27, 8 + up], [29, 8 + up], [26, 17]]), C.cM2],
+      [o([[25, 4 + up], [30, 4 + up], [31, 6 + up], [27, 7 + up]]), C.cLL], [o([[25, 7 + up], [27, 7 + up], [31, 6 + up], [34, 8 + up], [28, 9 + up]]), C.cM],
+      [o([[28, 9 + up], [34, 8 + up], [32, 11 + up], [28, 11 + up]]), C.cD], [o([[25, 5 + up], [22, 3 + up + (pose === 'look' && f % 2 ? -1 : 0)], [25, 7 + up]]), C.cM2]];
+    ant = [[[26, 4 + up], [24, -1 + up], [22, -1 + up]], [[25, 1 + up], [26, -3 + up]], [[24, -1 + up], [23, -4 + up]], [[29, 4 + up], [31, -1 + up], [33, -1 + up]], [[30, 1 + up], [29, -3 + up]], [[31, -1 + up], [32, -4 + up]]];
+    eye = [30, 7 + up]; mane = [[[23, 12], [21, 9], [24, 11]], [[24, 9], [23, 5], [25, 8]], [[22, 15], [19, 13], [22, 14]]];
+    if (pose === 'walk') { H = H.map(([p, c]) => [mv(p, 0, bob), c]); ant = ant.map(l => mv(l, 0, bob)); eye = [eye[0], eye[1] + bob]; mane = mane.map(m => mv(m, 0, bob)); }
+  }
+  const fac = [...body, ...H];
+  for (const [pts, col] of fac) poly(pb, pts, col, 0.92, col === C.cLL || col === C.cL ? C.mint : col === C.cM ? C.cL : C.cM, col === C.cLL ? 0.18 : 0.07);
+  for (const m of mane) poly(pb, o(m), C.cLL, 0.95);
+  pb.outline(C.ink, 0.95);
+  pb.over(legs);
+  for (const [pts] of fac) edges(pb, pts, C.mint, 0.25);
+  for (const m of mane) { const M = o(m); line(pb, M[0][0], M[0][1], M[1][0], M[1][1], C.white, 0.7); }
+  // Grat-Licht, Herz in der Brust, Funkeln
+  line(pb, 9, 13 + oy, 21, 11 + oy, C.white, 0.6);
+  const hx = 19, hy = 17 + oy, hb = f % 2 ? 1 : 0.7;
+  pb.px(hx, hy, C.white, hb); pb.px(hx - 1, hy, C.lime, 0.8 * hb); pb.px(hx + 1, hy, C.lime, 0.8 * hb); pb.px(hx, hy - 1, C.lime, 0.8 * hb); pb.px(hx, hy + 1, C.lime, 0.8 * hb);
+  const tw = (f + (graze ? 1 : 0)) % 3;
+  [[13, 14], [23, 15], [8, 18]].forEach(([x, y], k) => { if (k === tw) pb.px(x, y + oy, C.white, 0.95); });
+  // Geweih aus Draht, Spitzen leuchten; dazwischen schwebt eine winzige Raute
+  for (const l of ant) { const L = mv(l, 0, oy); for (let i = 1; i < L.length; i++) line(pb, L[i - 1][0], L[i - 1][1], L[i][0], L[i][1], C.teal, 0.95); const e = L[L.length - 1]; pb.px(e[0], e[1], C.lime, 1); }
+  if (!graze) { const dx = 28, dy = -4 + up + oy + (pose === 'walk' ? bob : 0) + (f % 2 ? -1 : 0); pb.px(dx, dy - 1, C.lime); pb.px(dx - 1, dy, C.lime); pb.px(dx + 1, dy, C.lime); pb.px(dx, dy + 1, C.lime); pb.px(dx, dy, C.white); }
+  pb.px(eye[0], eye[1] + (graze ? oy + bob : oy), C.lime, 1); pb.px(eye[0] - 1, eye[1] + (graze ? oy + bob : oy), C.cDD, 1);
+  return pb.canvas();
+}
+
+// ---------------------------------------------------------------- Formhüter: schwebende Feldsteine mit Rissen, Flechten und Glyphe, Ring als Kopf, Arme aus Steinketten
+export const HUET_N = 16, HUET_W = 48, HUET_H = 70, HUET_FOOT = 62;
+export function huetImg(pose, i) { return memo('hu' + pose + i, () => huet(pose, i)); }
+// unregelmäßiger Feldstein: Ränder je Zeile ausgefranst, Moos oben, Licht oben links, Risse, Flechten, leuchtende Ader
+function stone(pb, x, y, w, h, seed, glow, o = {}) {
+  x = Math.round(x); y = Math.round(y);
+  const L = [], Rr = [];
+  for (let j = 0; j < h; j++) { const e = j === 0 || j === h - 1 ? 1 : 0, c = (j === 1 || j === h - 2) && h > 4 ? 0.5 : 0; L[j] = Math.round(e + c + (hs(j, seed, 4) < 0.3 ? 1 : 0) * (h > 4 ? 1 : 0)); Rr[j] = w - 1 - Math.round(e + c + (hs(j, seed, 5) < 0.3 ? 1 : 0) * (h > 4 ? 1 : 0)); }
+  for (let j = 0; j < h; j++) for (let i = L[j]; i <= Rr[j]; i++) {
+    let col = WC.st2;
+    const top = j === 0 || i < L[j - 1] || i > Rr[j - 1], bot = j === h - 1 || i < L[j + 1] || i > Rr[j + 1];
+    if (top || i === L[j]) col = top && i < w * 0.4 ? WC.st4 : WC.st3; else if (bot || i === Rr[j]) col = WC.st1;
+    else if (i > (w * 0.55) && j > h * 0.5) col = WC.st1;
+    else if (i < w * 0.35 && j < h * 0.45 && hs(i, j, seed) < 0.5) col = WC.st3;
+    if (top && hs(i, seed) < 0.6) col = hs(i, seed, 1) < 0.5 ? WC.moss : WC.moss2;
+    if (!top && j === 1 && hs(i, seed, 6) < 0.3) col = WC.moss;
+    pb.px(x + i, y + j, col, 1);
+  }
+  if (w > 6 && h > 5) { // Riss (schräg, dunkel mit heller Kante) und Flechtenflecken
+    let cx = x + 2 + Math.floor(hs(1, seed, 8) * (w - 5)); for (let j = 1; j < Math.min(h - 1, 5); j++) { pb.px(cx, y + j, WC.st0); pb.px(cx - 1, y + j, WC.st3, 0.6); if (hs(j, seed, 9) < 0.5) cx++; }
+    for (let k = 0; k < 2; k++) { const lx = x + 1 + Math.floor(hs(k, seed, 10) * (w - 3)), ly = y + 1 + Math.floor(hs(k, seed, 11) * (h - 3)); pb.px(lx, ly, WC.lich); pb.px(lx + 1, ly, WC.lich, 0.7); pb.px(lx, ly + 1, WC.moss2, 0.8); }
+  }
+  if (glow > 0 && h > 5) { let cy = y + Math.floor(h / 2); for (let i = 2; i < w - 2; i++) { if (hs(i, seed, 2) < 0.35) cy += hs(i, seed, 3) < 0.5 ? -1 : 1; cy = Math.max(y + 2, Math.min(y + h - 3, cy)); pb.px(x + i, cy, WC.lime, glow); if (glow > 0.8) pb.px(x + i, cy + 1, WC.limeD, glow * 0.5); } }
+  if (o.glyph) { const gx = x + Math.floor(w / 2) - 2, gy = y + 2; const G = ['11111', '10001', '10101', '10111', '10000']; G.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '1') pb.px(gx + i, gy + j, WC.lime, o.glyph); })); }
+}
+function pebble(pb, x, y, c = WC.st2) { x = Math.round(x); y = Math.round(y); pb.px(x, y, WC.st3); pb.px(x + 1, y, c); pb.px(x, y + 1, c); pb.px(x + 1, y + 1, WC.st1); }
+function huet(pose, i) {
+  const W = HUET_W, H = HUET_H, cx = 24, t = i / HUET_N, pb = new PB(W, H), tend = pose === 'tend';
+  const sw = k => Math.round(Math.sin(t * TAU + k * 0.9) * 1.2);
+  const glow = tend ? 1 : 0.55 + 0.35 * Math.sin(t * TAU);
+  // kreisende Kiesel hinter dem Körper
+  const peb = [0, 0.5].map(p => { const a = (t + p) * TAU, x = cx + Math.cos(a) * 14, y = 40 + Math.sin(a) * 3; return [x, y, Math.sin(a) > 0]; });
+  for (const [x, y, fr] of peb) if (!fr) pebble(pb, x, y, WC.st1);
+  // Körper: drei Steine mit Luft dazwischen, Schultersteine, Glyphe auf der Brust
+  stone(pb, cx - 5 + sw(0), 51, 10, 8, 1, 0);
+  stone(pb, cx - 7 + sw(1), 40, 14, 10, 2, glow);
+  stone(pb, cx - 9 + sw(2), 29, 18, 10, 3, 0, { glyph: tend ? 1 : 0.45 + 0.3 * glow });
+  stone(pb, cx - 12 + sw(2), 27, 5, 4, 7, 0); stone(pb, cx + 7 + sw(2), 27, 5, 4, 8, 0);
+  // Arme: Steinketten mit leuchtender Hand
+  for (const s of [-1, 1]) {
+    const bx = cx + s * 10 + sw(2), by = 31;
+    const P = tend ? [[s * 3, -5], [s * 5, -11], [s * 5.5, -17]] : [[s * 2, 4], [s * 3, 10], [s * 3.5 + Math.sin(t * TAU + s) * 0.6, 16]];
+    P.forEach(([dx, dy], k) => { const w = k === 0 ? 6 : 5, h = k === 2 ? 4 : 5; stone(pb, bx + dx - w / 2, by + dy, w, h, 10 + k * 3 + s, 0); if (k === 2) { pb.px(bx + dx, by + dy + 2, WC.lime, tend ? 1 : 0.6 * glow); pb.px(bx + dx - 1, by + dy + 2, WC.limeD, tend ? 0.8 : 0.4); } });
+  }
+  // schwebende Kiesel unter dem Körper
+  [[-3, 61], [1, 63], [4, 61]].forEach(([dx, y], k) => pebble(pb, cx + dx + sw(k), y + (((i >> 2) + k) % 2)));
+  pb.outline(WC.ink, 1);
+  for (const [x, y, fr] of peb) if (fr) { pebble(pb, x, y); pb.px(x - 1, y, WC.ink); pb.px(x + 2, y + 1, WC.ink); }
+  [[-3, 61], [1, 63], [4, 61]].forEach(([dx, y], k) => pb.px(cx + dx + sw(k), y + 3 + (((i >> 2) + k) % 2), WC.lime, 0.5 * glow));
+  // Kopf: Drahtring mit drehenden Speichen, in der Mitte ein Lichtpunkt
+  const hx = cx + sw(3), hy = 19;
+  for (let a = 0; a < 56; a++) { const an = a / 56 * TAU, x = hx + Math.cos(an) * 6, y = hy + Math.sin(an) * 6; pb.px(x, y, Math.cos(an - 2.4) > 0 ? WC.lime : WC.teal, 1); }
+  for (let a = 0; a < 56; a += 2) { const an = a / 56 * TAU, x = hx + Math.cos(an) * 7, y = hy + Math.sin(an) * 7; if (Math.cos(an - 2.4) > 0.6) pb.px(x, y, WC.limeD, 0.5); }
+  const sp = t * TAU / 3; for (let k = 0; k < 3; k++) { const an = sp + k * TAU / 3; for (let r = 2.6; r <= 4.4; r += 0.6) pb.px(hx + Math.cos(an + (r - 2.6) * 0.35) * r, hy + Math.sin(an + (r - 2.6) * 0.35) * r, WC.teal, 0.9); }
+  const r = tend ? 1 : 0;
+  for (let y = -r; y <= r + 1; y++) for (let x = -r; x <= r + 1; x++) pb.px(hx + x - 0.5, hy + y - 0.5, (i >> 2) % 2 && !tend ? WC.lime : WC.white, 1);
+  return pb.canvas();
+}
+
+// ---------------------------------------------------------------- Moosgänger: Steinbeine mit Zehen und Moos (der Busch selbst ist der echte Busch des Spiels)
+export function mossLegImg(f) { return memo('ml' + f, () => {
+  const pb = new PB(32, 12), st = [-1, 0, 1, 0][f % 4];
+  [[5, st, 1], [21, -st, 1], [9, -st, 0], [17, st, 0]].forEach(([x, s, front], k) => { const lift = s > 0 ? 1 : 0, y = front ? 2 - lift : 1 - lift, h = front ? 9 : 7; stone(pb, x, y, 6, h, 30 + k, 0); });
+  pb.outline(WC.ink, 1); return pb.canvas();
+}); }
+export function mossBellyImg() { return memo('mb', () => { // Steinbauch unter den Blättern
+  const pb = new PB(30, 7); stone(pb, 3, 0, 24, 5, 41, 0);
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 30; x++) { const o = (y * 30 + x) * 4; if (pb.d[o + 3]) { pb.d[o] *= 0.6; pb.d[o + 1] *= 0.65; pb.d[o + 2] *= 0.6; } }
+  pb.outline(WC.ink, 1);
+  return pb.canvas();
+}); }
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+/** Moosgänger zeichnen: X,Y = Fußpunkt (Mitte unten der Kachel), bush = Bild des echten Buschs (32×32),
+ *  rev 0…1 = wie weit er sich zeigt (Augen, dann Beine), f = Schrittbild, blink = Augen zu, buds = Knospen-Leuchten */
+export function drawMoss(g, X, Y, bush, rev, f, blink, buds, look = 0) {
+  X = Math.round(X); Y = Math.round(Y);
+  const lift = Math.round(Math.max(0, rev - 0.4) / 0.6 * 7), bx = X - 16, by = Y - 32 + 2 - lift;
+  if (lift > 0) { const a = Math.min(1, lift / 3); g.globalAlpha *= a; g.drawImage(mossLegImg(f), X - 16, Y - 11); g.drawImage(mossBellyImg(), X - 15, Y - 9 - lift + 2); g.globalAlpha /= a; }
+  g.drawImage(bush, bx, by);
+  // Moosfäden hängen unter den Blättern, wenn er steht
+  if (lift > 2) { g.fillStyle = rgb(WC.moss, 0.9); for (const [x, l] of [[7, 3], [13, 2], [20, 4], [25, 2]]) { const sw = Math.round(Math.sin(f * 1.6 + x) * 0.6); g.fillRect(bx + x + sw, by + 27, 1, l); } }
+  if (buds > 0) for (const [x, y] of [[9, 12], [21, 9], [15, 19], [25, 17], [6, 20]]) { g.fillStyle = rgb(WC.lime, buds); g.fillRect(bx + x, by + y, 1, 1); g.fillStyle = rgb(WC.mint, buds * 0.7); g.fillRect(bx + x, by + y - 1, 1, 1); }
+  if (rev > 0.08) {
+    const a = Math.min(1, (rev - 0.08) / 0.2), ey = by + 17, ex = X - 6 + look;
+    for (const o of [0, 8]) {
+      g.fillStyle = rgb(WC.st1, a); g.fillRect(ex + o - 1, ey - 2, 5, 1); g.fillRect(ex + o - 2, ey - 1, 1, 4);
+      g.fillStyle = rgb(WC.ink, a); g.fillRect(ex + o - 1, ey - 1, 4, blink ? 2 : 4); g.fillStyle = rgb(WC.st3, a); g.fillRect(ex + o - 1, ey - 2, 2, 1);
+      if (blink) { g.fillStyle = rgb(WC.limeD, a); g.fillRect(ex + o, ey, 2, 1); }
+      else { g.fillStyle = rgb(WC.limeD, a); g.fillRect(ex + o, ey + 1, 2, 1); g.fillStyle = rgb(WC.lime, a); g.fillRect(ex + o, ey, 2, 1); g.fillStyle = rgb(WC.white, a); g.fillRect(ex + o, ey, 1, 1); }
+    }
+  }
+}
+/** Ein Lichtfunke des Schwarms: 2×2 mit hellem Kern und zwei Schweifpixeln gegen die Flugrichtung */
+export function drawMote(g, x, y, vx, vy, a, hot) {
+  x = Math.round(x); y = Math.round(y); const l = Math.hypot(vx, vy) || 1, ux = -vx / l, uy = -vy / l;
+  g.fillStyle = rgb(WC.jade, a * 0.45); g.fillRect(x + Math.round(ux * 4), y + Math.round(uy * 4), 1, 1);
+  g.fillStyle = rgb(WC.teal, a * 0.7); g.fillRect(x + Math.round(ux * 2), y + Math.round(uy * 2), 1, 1);
+  g.fillStyle = rgb(hot ? WC.mint : WC.lime, a); g.fillRect(x - 1, y - 1, 2, 2);
+  g.fillStyle = rgb(WC.white, a); g.fillRect(x - 1, y - 1, 1, 1);
+  if (hot) { g.fillStyle = rgb(WC.lime, a * 0.4); g.fillRect(x - 2, y - 1, 1, 2); g.fillRect(x + 1, y - 1, 1, 2); g.fillRect(x - 1, y - 2, 2, 1); g.fillRect(x - 1, y + 1, 2, 1); }
+}
+/** blockiger Bodenschatten (Pixel-Ellipse, ohne Verlauf) */
+export function pixShadow(g, X, Y, w, h, a) {
+  g.fillStyle = `rgba(10,24,26,${a})`; X = Math.round(X); Y = Math.round(Y);
+  for (let j = -h; j <= h; j++) { const s = Math.round(w * Math.sqrt(1 - (j / (h + 0.5)) ** 2)); g.fillRect(X - s, Y + j, s * 2, 1); }
+}

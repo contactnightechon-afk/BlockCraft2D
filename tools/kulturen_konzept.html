@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Phase B · Kulturen-Musterbögen</title>
+<style>
+:root{--bg:#171a28;--card:#20253a;--line:#323a58;--tx:#e4e9ff;--dim:#9aa3c7;--acc:#ffd36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 10px;color:var(--acc)}
+.lead{color:var(--dim);max-width:820px}
+.civ{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.civ h3{margin:0;font-size:18px}.civ .meta{color:var(--dim);font-size:13px;margin:2px 0 10px}
+.civ .d{margin:0 0 10px;max-width:900px}
+.props{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.p{background:#141726;border:1px solid var(--line);border-radius:8px;padding:4px 4px 6px;text-align:center;font-size:11.5px;color:var(--dim)}
+.p i{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 400%;image-rendering:pixelated}
+.p.empty i{background:none;border:1px dashed var(--line);border-radius:6px}
+.mats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:flex-end}
+.m{text-align:center;font-size:11px;color:var(--dim);width:78px}
+.m img{width:48px;image-rendering:pixelated;display:block;margin:0 auto 2px}
+.m.new{width:auto;padding:6px 10px;border:1px dashed #6b5a2c;border-radius:8px;color:#e8c46a;align-self:center}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#2d3556;color:#c9d2ff;margin-right:4px}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.plan figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.plan figcaption{font-size:12.5px;color:var(--dim);margin-top:6px}
+.q{background:#2a2414;border:1px solid #5d4c20;border-radius:10px;padding:12px 16px;margin-top:12px}
+.q li{margin:4px 0}
+</style></head><body><main>
+<h1>Phase B · Kulturen und Städte – Musterbögen</h1>
+<p class="lead">Erst ansehen, dann bauen. Wände, Böden und Dächer kommen aus dem BlockCraft-Atlas (16×16), damit alles zur übrigen Welt passt.
+Neu gezeichnet (GPT-Bögen, im gleichen Stil wie die Riesenbäume) sind nur Möbel, Licht und Wahrzeichen – je Kultur 8 Stück.
+Jedes einzelne Bild kann ich neu erzeugen, ohne den Rest anzufassen.</p>
+
+<div id="civs"></div>
+
+<h2>Bestehende Kulturen bleiben</h2>
+<p class="lead">Frostvolk, Hainvolk (Stelzendorf), Kupferbund (Uhrwerkstadt), Malervolk, Sternenorden und Kult der Leere behalten ihr Aussehen,
+bekommen aber denselben Stadtplaner (Viertel, Größenklassen) und Einrichtung nach Funktion. Eigene Bögen für sie erst, wenn diese sechs sitzen.</p>
+
+<h2>Stadtplaner: Größenklassen</h2>
+<div class="plan">
+ <figure><svg viewBox="0 0 160 120" width="100%"><rect width="160" height="120" fill="#1c2b22"/><circle cx="80" cy="62" r="7" fill="#e08a3a"/><g fill="#c8b48a"><rect x="58" y="40" width="12" height="10"/><rect x="92" y="44" width="12" height="10"/><rect x="66" y="78" width="12" height="10"/></g><path d="M80 62 L80 120" stroke="#8a7a5a" stroke-width="3" stroke-dasharray="4 3"/></svg>
+  <figcaption><b>Lager</b> · 2–4 Bauten um eine Feuerstelle, Trampelpfad. Steinzeit, Steppenvolk.</figcaption></figure>
+ <figure><svg viewBox="0 0 160 120" width="100%"><rect width="160" height="120" fill="#1c2b22"/><path d="M0 64 H160 M80 0 V120" stroke="#9a8a6a" stroke-width="5"/><rect x="70" y="54" width="20" height="20" fill="#b9a27a"/><g fill="#d8c8a0"><rect x="30" y="38" width="16" height="14"/><rect x="104" y="36" width="18" height="16"/><rect x="34" y="78" width="16" height="14"/><rect x="100" y="80" width="14" height="14"/><rect x="58" y="22" width="12" height="12"/></g><g fill="#5f8a3a"><rect x="118" y="96" width="36" height="20"/><rect x="6" y="6" width="30" height="20"/></g></svg>
+  <figcaption><b>Dorf</b> · Platz mit Brunnen/Wahrzeichen, 5–9 Häuser, Felder und Gärten außen.</figcaption></figure>
+ <figure><svg viewBox="0 0 160 120" width="100%"><rect width="160" height="120" fill="#1c2b22"/><rect x="14" y="10" width="132" height="100" fill="none" stroke="#8d8d9a" stroke-width="5"/><rect x="74" y="4" width="12" height="12" fill="#b0b0bc"/><rect x="74" y="104" width="12" height="12" fill="#b0b0bc"/><path d="M80 10 V110 M14 60 H146" stroke="#9a8a6a" stroke-width="4"/><rect x="68" y="50" width="24" height="20" fill="#c9a84a"/><g fill="#d8c8a0"><rect x="24" y="20" width="18" height="14"/><rect x="46" y="22" width="14" height="12"/><rect x="24" y="40" width="14" height="12"/></g><g fill="#a07060"><rect x="98" y="20" width="16" height="14"/><rect x="118" y="22" width="16" height="16"/></g><g fill="#7a8ab0"><rect x="100" y="72" width="34" height="28"/></g><g fill="#d8c8a0"><rect x="24" y="72" width="16" height="12"/><rect x="44" y="76" width="16" height="14"/><rect x="24" y="90" width="14" height="12"/></g></svg>
+  <figcaption><b>Stadt</b> · Mauer mit Toren, Markt in der Mitte, Wohn-, Handwerks- und Tempelviertel.</figcaption></figure>
+ <figure><svg viewBox="0 0 160 120" width="100%"><rect width="160" height="120" fill="#1c2b22"/><ellipse cx="80" cy="60" rx="74" ry="54" fill="none" stroke="#8d8d9a" stroke-width="4"/><ellipse cx="80" cy="60" rx="38" ry="28" fill="none" stroke="#a5a5b2" stroke-width="4"/><circle cx="80" cy="60" r="10" fill="#c9a84a"/><path d="M80 6 V114 M6 60 H154 M28 22 L132 98 M132 22 L28 98" stroke="#9a8a6a" stroke-width="2.5"/><g fill="#7a8ab0"><rect x="54" y="40" width="10" height="8"/></g><g fill="#a07060"><rect x="100" y="70" width="10" height="8"/></g></svg>
+  <figcaption><b>Metropole</b> · zwei Mauerringe, Ringstraßen, Hafen oder Burgberg, Außenposten. Sehr selten.</figcaption></figure>
+</div>
+<table>
+ <tr><th>Viertel</th><th>Inhalt (Einrichtung nach Funktion)</th></tr>
+ <tr><td>Zentrum / Markt</td><td>Brunnen oder Wahrzeichen, Marktstände, Wegstein, Bänke, Laternen</td></tr>
+ <tr><td>Wohnen</td><td>Bett, Tisch, Stühle, Truhe, Herd/Ofen, Regal – je Kultur aus ihrem Bogen</td></tr>
+ <tr><td>Handwerk</td><td>Schmiede (Amboss, Esse), Weberei (Webstuhl), Werkstatt, Lager mit Kisten</td></tr>
+ <tr><td>Tempel / Wissen</td><td>Schrein oder Tempel, Bibliothek bzw. Schriftrollenregal, Sternwarte</td></tr>
+ <tr><td>Gärten, Felder</td><td>Beete, Obstbäume, Äcker am Rand, Tränken, Weiden</td></tr>
+ <tr><td>Mauern, Tore, Außenposten</td><td>nur ab Stadt; Wachturm, Brücke, Treppen am Hang</td></tr>
+</table>
+
+<div class="q"><b>Zur Abnahme</b>
+<ol>
+ <li>Passen die sechs Kulturen und ihre Bögen – oder soll ich einzelne Bilder neu erzeugen (z. B. „Riesenrippen-Hütte“, „Holo-Terminal“)?</li>
+ <li>Dünennomaden → Steppenvolk (Filzzelte, Webstuhl, Bänderpfahl) statt Zelte mit Totems – einverstanden?</li>
+ <li>Lichtstadt (Zukunft) braucht neue Blöcke: weiße Paneele, Leuchtleiste, Glasboden. Soll ich die als 16×16-Musterbogen zeichnen?</li>
+</ol></div>
+</main>
+<script>
+const CIVS = [
+ { n: 'Felsclan', z: 'Steinzeit', size: 'Lager → Dorf', bi: 'Felshochland, Savanne', sheet: 'civ1', row: 0,
+   d: 'Jäger und Steinklopfer der Hochebenen. Rundhütten aus Riesenstoßzähnen und Fellen, Feuerplatz in der Mitte, Malstein am Eingang.',
+   p: ['Malstein', 'Feuerplatz mit Spieß', 'Stoßzahn-Hütte', 'Fellager', 'Steintisch', 'Häutegestell', 'Bärenstein', 'Werkstein'],
+   m: [[3, 'Wand'], [30, 'Wand alt'], [31, 'Knochen'], [6291, 'Dach'], [6281, 'Lehm'], [7908, 'Boden']] },
+ { n: 'Marmorbund', z: 'Antike', size: 'Dorf → Metropole', bi: 'Küsten, Blumenwiesen', sheet: 'civ1', row: 2,
+   d: 'Weißer Stein, Bronze und Terrakotta. Säulenhallen um einen Brunnenplatz, Mosaikböden, Olivenhaine vor der Stadt.',
+   p: ['Muschelbrunnen', 'Bronzeschale', 'Lorbeerstatue', 'Amphorenregal', 'Marmorbank', 'Schriftrollen', 'Olivenkübel', 'Rundtempel'],
+   m: [[149, 'Wand'], [6545, 'Putz'], [408, 'Säule'], [6560, 'Mosaik'], [6559, 'Mosaik'], [6558, 'Mosaik'], [6277, 'Dach']] },
+ { n: 'Staubgrund', z: 'Westernstadt', size: 'Dorf → Stadt', bi: 'Savanne, Wüstenrand', sheet: 'civ2', row: 0,
+   d: 'Eine Hauptstraße mit Bretterfassaden und Laufstegen, Wasserturm und Windpumpe, Pferdetränken vor jeder Tür.',
+   p: ['Wasserturm', 'Windpumpe', 'Tränke', 'Theke', 'Eisenbett', 'Gussofen', 'Rad und Kisten', 'Pfostenlaterne'],
+   m: [[9, 'Bretter'], [407, 'Sandstein'], [6288, 'Lehmziegel'], [8245, 'Dach'], [29, 'Straße']] },
+ { n: 'Lichtstadt', z: 'Zukunft', size: 'Stadt (sehr selten)', bi: 'Hochebenen, Birkenwald', sheet: 'civ2', row: 2,
+   d: 'Weiße Paneele, Glas und kühle Lichtlinien. Gärten in Türmen, Helferroboter, Teleportfelder zwischen den Plätzen.',
+   p: ['Lichtsäule', 'Holo-Terminal', 'Schlafkapsel', 'Leuchttisch', 'Pflanzenturm', 'Helferroboter', 'Solarbaum', 'Teleportfeld'],
+   m: [[6545, 'Wand'], [102, 'Glas'], [858, 'Licht'], [15, 'Paneel dunkel'], [211, 'Boden']], neu: 'neu: weiße Paneele, Leuchtleiste, Glasboden' },
+ { n: 'Steppenvolk', z: 'Zelt- und Wandervolk (ersetzt Dünennomaden)', size: 'Lager → Dorf', bi: 'Savanne, Wüste, Felshochland', sheet: 'civ3', row: 0,
+   d: 'Eigenständig erfunden: runde Filzzelte mit gewebten Bändern, Webstühle, Bänderpfähle mit Windglocken. Muster nur aus Rauten und Wellen.',
+   p: ['Filzzelt', 'Webstuhl', 'Bänderpfahl', 'Teetisch mit Kissen', 'Kessel', 'Sattelbock', 'Filztruhe', ''],
+   m: [[104, 'Filz'], [212, 'Filz rot'], [219, 'Filz blau'], [214, 'Filz gelb'], [7907, 'Fell'], [9, 'Holz']] },
+ { n: 'Wiesenvolk · Burgstadt', z: 'Mittelalter (bestehendes Wiesenvolk wächst)', size: 'Dorf → Stadt → Metropole', bi: 'Wiesen, Wälder', sheet: 'civ3', row: 2,
+   d: 'Aus den Fachwerkdörfern werden ummauerte Städte: Torburg, Markt mit Ständen, Schmiede, Taverne, Bibliothek, Brunnen mit Dach.',
+   p: ['Torburg', 'Marktstand', 'Amboss', 'Himmelbett', 'Tavernentisch', 'Bücherregal', 'Brunnen', 'Straßenlaterne'],
+   m: [[3, 'Mauer'], [4, 'Ziegel'], [6289, 'Fachwerk'], [9, 'Holz'], [6277, 'Dach'], [8245, 'Schiefer']] },
+];
+(async () => {
+ const M = await fetch('../art/konzept/kulturen_mat.json?' + Date.now()).then(r => r.json()).catch(() => ({}));
+ const root = document.getElementById('civs');
+ for (const c of CIVS) {
+  const el = document.createElement('section'); el.className = 'civ';
+  const props = c.p.map((t, i) => { const cell = c.row * 4 + i, col = cell % 4, row = Math.floor(cell / 4), empty = c.sheet === 'civ3' && cell === 7;
+   return `<div class="p${empty ? ' empty' : ''}"><i style="background-image:url(../art/gen/${c.sheet}.png);background-position:${col * 100 / 3}% ${row * 100 / 3}%"></i>${empty ? '–' : t}</div>`; }).join('');
+  const mats = c.m.map(([id, t]) => { const v = M[id]; return v ? `<div class="m"><img src="${v.cube}" title="${v.n}">${t}<br><small>${v.n}</small></div>` : ''; }).join('') + (c.neu ? `<div class="m new">${c.neu}</div>` : '');
+  el.innerHTML = `<h3>${c.n} <span class="tag">${c.z}</span></h3><div class="meta">Größe: ${c.size} · Biome: ${c.bi}</div><p class="d">${c.d}</p><div class="props">${props}</div><div class="mats">${mats}</div>`;
+  root.append(el);
+ }
+})();
+</script></body></html>

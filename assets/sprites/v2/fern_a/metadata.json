@@ -1,0 +1,36 @@
+{
+  "group_id": "626eab85-8f0e-4b77-aca7-b0df3ab160fb",
+  "states": [
+    {
+      "character": {
+        "id": "9fad115a-1058-49be-bc2c-614f3ea7ac30",
+        "name": "Idle",
+        "prompt": "young forest ranger heroine, nature/moss element. Mossy green hood shaped like large overlapping leaves with a small white-and-yellow flower pinned on it, short dark-green hair peeking out, gentle focused face with big expressive eyes. Layered leaf-green cape with ragged leaf-shaped hem, brown leather vest with vine stitching, cream undershirt, moss-green trousers, wrapped leather boots, quiver of arrows with green fletching on the back. Holds a curved wooden longbow wrapped in living vines with tiny glowing green buds. Palette: moss green, leaf green, warm brown, cream, with soft glowing lime-green accents. Distinct silhouette with leaf hood and cape, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T11:01:31.454689+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T11:03:37.920277"
+}

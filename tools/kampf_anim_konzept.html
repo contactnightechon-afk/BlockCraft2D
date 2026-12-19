@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Kampf-Animationen · Musterbogen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:40px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+h3{font:700 16px PixelFont,monospace;margin:10px 0 6px;color:#f2e6c8}
+.lead{color:var(--mu);max-width:920px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0}
+canvas{image-rendering:pixelated;display:block}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.fig{background:#3b5a3a;border:2px solid var(--lo);padding:6px}.fig.sand{background:#b59a63}.fig.ref{background:#3a3d48}.fig.dark{background:#1d1f24}
+.cap{font:12px PixelFont,monospace;color:var(--mu);margin-top:4px;text-align:center}.fig.sand .cap{color:#3a2c14}
+.frames{display:flex;flex-wrap:wrap;gap:6px}.frames .fig{padding:3px}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:2px dashed #34353b}
+.vote .btn.g.on{background:#3d6b2a}.vote .btn.c.on{background:#8a3a26}
+.vote input{flex:1;min-width:220px;background:#111215;color:var(--tx);border:2px solid #2c2d33;padding:5px 8px;font:14px system-ui}
+#exp{position:fixed;right:16px;bottom:16px}
+.raw{width:100%;max-width:520px}
+.toc a{color:var(--ac);margin-right:14px;font:14px PixelFont,monospace}
+.mob{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;margin:10px 0 18px}
+.mob .nm{font:700 15px PixelFont,monospace;color:#f2e6c8}.mob .ds{color:var(--mu);font-size:13px;max-width:330px}
+</style></head><body><main>
+<h1>Kampf-<span>Animationen</span> · Musterbogen</h1>
+<p class="lead">Bisher waren Geschosse nur kleine farbige Quadrate (6 × 6 Pixel). Gegner hatten beim Schießen kein eigenes Bild, sie wurden nur kurz breiter gezogen, und Bosse hatten ein einziges Bild.
+Hier liegen neue Blätter im Würfelstil, alle per GPT erzeugt (je etwa 5 Cent) und im Browser aufbereitet: Hintergrund weg, gleiche Größe wie das Original, Füße auf einer Linie.
+Überall steht <b>bisher</b> neben <b>neu</b>. <b>Nichts davon ist im Spiel eingebaut.</b></p>
+<p class="toc"><a href="#s-shot">Geschosse</a><a href="#s-hit">Einschläge</a><a href="#s-mob">Schützen &amp; Geister</a><a href="#s-boss">Bosse</a><a href="#s-kiro">Kiro &amp; Wächter</a><a href="#s-fin">Finale (neu)</a></p>
+<div id="out"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<script>
+'use strict';
+const store=JSON.parse(localStorage.bc_pocket_kampfanim_v1||'{}');const save=()=>localStorage.bc_pocket_kampfanim_v1=JSON.stringify(store);
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?'+Date.now()});
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return [c,g]};
+const VOTES=[];
+
+// ------------------------------------------------------------------ Aufbereitung
+// Rohblatt (1024², 4×4): Flutfüllung des flachen Hintergrunds von jedem Zellrand aus, dann je nach Art:
+//   feet: Faktor aus der Höhe von Bild 1 der Zeile (rows[r].tall), Unterkante auf rows[r].foot (Figuren)
+//   center: Faktor aus der größten Ausdehnung der Zeile (size), Zeile gemeinsam mittig (Geschosse, Einschläge)
+function prep(im,o){
+  const W=im.width,H=im.height,[c,g]=cnv(W,H);g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,W,H),p=d.data,bg=[0x2a,0x24,0x20],seen=new Uint8Array(W*H),q=[],cw=W/4;
+  const near=i=>Math.abs(p[i]-bg[0])+Math.abs(p[i+1]-bg[1])+Math.abs(p[i+2]-bg[2])<46;
+  const push=(x,y)=>{const k=y*W+x;if(seen[k]||!near(k*4))return;seen[k]=1;q.push(k)};
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x0=i*cw,y0=j*cw;for(let k=0;k<cw;k++){push(x0+k,y0);push(x0+k,y0+cw-1);push(x0,y0+k);push(x0+cw-1,y0+k)}}
+  while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;p[k*4+3]=0;if(x>0)push(x-1,y);if(x<W-1)push(x+1,y);if(y>0)push(x,y-1);if(y<H-1)push(x,y+1)}
+  g.putImageData(d,0,0);
+  const bbox=n=>{const x0=(n%4)*cw,y0=((n/4)|0)*cw;let a=1e9,b=1e9,e=-1,f=-1;for(let y=4;y<cw-4;y++)for(let x=4;x<cw-4;x++){if(p[((y0+y)*W+x0+x)*4+3]>40){if(x<a)a=x;if(y<b)b=y;if(x>e)e=x;if(y>f)f=y}}return e<0?null:[a,b,e,f]};
+  const BB=[...Array(16)].map((_,n)=>bbox(n)),cell=o.cell,frames=[];
+  for(let r=0;r<4;r++){
+    const R=o.rows?o.rows[r]:o,rb=BB.slice(r*4,r*4+4).filter(Boolean);let k,dx,dy;
+    if(o.mode==='center'){const u=[Math.min(...rb.map(b=>b[0])),Math.min(...rb.map(b=>b[1])),Math.max(...rb.map(b=>b[2])),Math.max(...rb.map(b=>b[3]))];k=o.size/Math.max(u[2]-u[0]+1,u[3]-u[1]+1);dx=cell/2-(u[0]+u[2]+1)/2*k;dy=cell/2-(u[1]+u[3]+1)/2*k}
+    else{const b0=o.mode==='sheet'?BB[0]:(BB[r*4]||rb[0]);k=R.tall/(b0[3]-b0[1]+1);dx=cell/2-cw/2*k}
+    for(let i=0;i<4;i++){const n=r*4+i,bb=BB[n],[t,tg]=cnv(cell,cell);frames.push(t);if(!bb)continue;
+      const fy=o.mode==='center'?dy:R.foot-(bb[3]+1)*k;tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';
+      tg.drawImage(c,(n%4)*cw,((n/4)|0)*cw,cw,cw,Math.round(dx),Math.round(fy),Math.round(cw*k),Math.round(cw*k));
+      const td=tg.getImageData(0,0,cell,cell);for(let j=3;j<td.data.length;j+=4)td.data[j]=td.data[j]>=110?255:0;tg.putImageData(td,0,0);}
+  }
+  return frames;
+}
+function vote(id,label){
+  VOTES.push([id,label]);const v=el('div','vote'),st=store[id]||(store[id]={});
+  const b1=el('button','btn g'+(st.v==='ok'?' on':''),'gefällt mir'),b2=el('button','btn c'+(st.v==='no'?' on':''),'eher nicht'),inp=el('input');inp.placeholder='Anmerkung …';inp.value=st.n||'';
+  b1.onclick=()=>{st.v=st.v==='ok'?null:'ok';save();b1.classList.toggle('on',st.v==='ok');b2.classList.remove('on')};
+  b2.onclick=()=>{st.v=st.v==='no'?null:'no';save();b2.classList.toggle('on',st.v==='no');b1.classList.remove('on')};
+  inp.oninput=()=>{st.n=inp.value;save()};v.append(b1,b2,inp);return v;
+}
+const players=[];const play=f=>players.push(f);
+function framesStrip(F,cell,z,bg){const G2=el('div','frames');F.forEach((f,i)=>{const d=el('div','fig '+(bg||'')),[c,g]=cnv(cell*z,cell*z);g.drawImage(f,0,0,cell*z,cell*z);d.append(c,el('div','cap',String(i+1)));G2.append(d)});return G2}
+function rawImg(src){const raw=el('details');raw.append(el('summary',null,'Rohbild von GPT'),Object.assign(new Image(),{src,className:'raw'}));return raw}
+
+// Rasen als Hintergrund (Pixelkacheln wie im Spiel, ohne Rauschen)
+function grass(g,w,h){g.fillStyle='#5f9a45';g.fillRect(0,0,w,h);g.fillStyle='#6aa84d';for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32)if(((x+y)/32)%2)g.fillRect(x,y,32,32);g.fillStyle='#548c3d';for(let y=6;y<h;y+=16)for(let x=(y*7)%24;x<w;x+=24)g.fillRect(x,y,2,2)}
+// altes Geschoss genau wie Shot.draw im Spiel
+const OLDCOL={arrow:'#d9c39a',orb:'#7ff',void:'#b6f',poison:'#9f4',fire:'#fa4',star:'#ffd',feather:'#cdf',leaf:'#7e6',bolt:'#c8f',water:'#6cf',rock:'#998'};
+function oldShot(g,kind,X,Y){const col=OLDCOL[kind]||OLDCOL.orb;if(kind==='arrow'||kind==='feather'){g.fillStyle=col;g.fillRect(X-6,Y-1,10,2);g.fillStyle='#fff';g.fillRect(X+3,Y-1,2,2);return}
+  g.fillStyle=col;g.globalAlpha=.35;g.fillRect(X-5,Y-5,10,10);g.globalAlpha=1;g.fillRect(X-3,Y-3,6,6);g.fillStyle='#fff';g.fillRect(X-1,Y-2,2,2)}
+
+// ------------------------------------------------------------------ Daten
+const SHOTS={}, HITS={};
+const SHOTSHEETS=[['shot_a',['void','lantern','poison','fire']],['shot_b',['arrow','feather','bolt','star']],['shot_c',['water','leaf','rock','scarab']],['shot_d',['ice','ink','thorn','spirit']]];
+const SHOTINFO={void:['Leerenkugel','Kiro, Kultisten, Klagefrau, Leerenschemen, Beschwörer, Schattenmonarch','void'],lantern:['Laternenflamme','Laternengeist (bisher „orb“)','orb'],poison:['Giftklumpen','Giftquaker','poison'],fire:['Feuerball','Funkenwicht, Glutwyrm, Feuer-Atem','fire'],
+ arrow:['Knochenpfeil','Knochenschütze','arrow'],feather:['Sturmfeder','Sturmharpyie, Sturmroc','feather'],bolt:['Blitz','Bosse (Blitze)','bolt'],star:['Sternsplitter','Sternenfunke','star'],
+ water:['Wasserstrahl','Mira (Spielerin)','water'],leaf:['Blattklinge','Fern (Spielerin)','leaf'],rock:['Schleuderstein','Schleuder (Spieler)','rock'],scarab:['Skarabäus','Wächter der Sonnenwarte (bisher grünes Gift-Quadrat)','poison'],
+ ice:['Eissplitter','Frostkönigin, Kristallhydra (bisher Kugel)','orb'],ink:['Krakentinte','Abgrundkrake (bisher wie Kultisten)','void'],thorn:['Dornwurzel','Hainherr (bisher Blatt)','leaf'],spirit:['Geisterflamme','Würfelgespenst, Irrlicht, Gallertglocke (bisher „orb“)','orb']};
+const HITSHEETS=[['hit_a',['void','fire','water','poison']],['hit_b',['bolt','star','phys','spirit']]];
+const HITNAME={void:'Leere / Tinte',fire:'Feuer',water:'Wasser / Eis',poison:'Gift',bolt:'Blitz',star:'Stern',phys:'Treffer (Pfeil, Stein)',spirit:'Geist'};
+const HITOF={void:'void',lantern:'fire',poison:'poison',fire:'fire',arrow:'phys',feather:'phys',bolt:'bolt',star:'star',water:'water',leaf:'phys',rock:'phys',scarab:'poison',ice:'water',ink:'void',thorn:'phys',spirit:'spirit'};
+// Schützen: Blatt, Zeile, Name, Original (Blatt, Zeile, Seite), Spiel-Maßstab, fliegt, Geschoss, Text
+const MOBSHEETS=[
+ ['mob_geister','Geister',[['lanternghost','Laternengeist','monsters6',0,1,.56,1,'lantern','Hebt die Laterne, die Flamme wächst und fliegt.'],['banshee','Klagefrau','monsters6',1,0,.6,1,'void','Öffnet den Mund, eine violette Welle bricht hervor.'],['poltergeist','Poltergeist','monsters6',1,1,.58,1,'rock','Lässt die Bücher steigen und wirft eins (im Spiel: echte Gegenstände aus der Umgebung).'],['phantom','Würfelgespenst','monsters2',3,0,.62,1,'spirit','Formt zwischen den Armen eine Geisterflamme.']]],
+ ['mob_zauber','Zauberer',[['cultist','Leerenkultist','monsters2',1,1,.64,0,'void','Hebt den Kristallstab, die Leerenkugel wächst am Kristall.'],['necro','Knochenbeschwörer','monsters5',2,0,.64,0,'void','Grüne Flamme am Stab, dann eine Leerenkugel.'],['voidwraith','Leerenschemen','monsters4',0,0,.66,1,'void','Seine kreisenden Würfel ballen sich zur Kugel.'],['wisp','Irrlicht','monsters1',3,0,.52,1,'spirit','Leuchtet auf und spaltet eine Flamme ab.']]],
+ ['mob_schuetzen','Schützen',[['skeleton','Knochenschütze','monsters1',1,0,.62,0,'arrow','Spannt den Bogen, hält, lässt los.'],['frog','Giftquaker','monsters3',2,1,.52,0,'poison','Bläht die Kehle und spuckt.'],['harpy','Sturmharpyie','monsters5',1,0,.62,1,'feather','Breitet die Flügel und schleudert eine Feder.'],['starsprite','Sternenfunke','monsters4',0,1,.52,1,'star','Dreht sich, glüht auf, schießt einen Splitter.']]],
+ ['mob_feuer','Feuer & Nahkampf-Geister',[['imp','Funkenwicht','monsters4',1,1,.52,1,'fire','Formt einen Feuerball in den Händen.'],['jelly','Gallertglocke','monsters5',0,1,.52,1,'spirit','Zieht die Glocke zusammen und stößt eine Blase aus.'],['candleghost','Kerzenwicht','monsters6',2,0,.52,1,null,'Nahkampf: die Flamme lodert hoch, dann stößt er vor.'],['ghostknight','Geisterritter','monsters6',2,1,.64,0,null,'Nahkampf: holt aus und schlägt einen blassen Bogen.']]],
+];
+const BOSSSETS=[
+ ['boss_treant','Uralter Hainherr (Waldhüter, Akt I)','bosses2',0,'Schwarze Tintenknoten an Armen und Stamm. Am Ende platzen die Knoten, er verneigt sich – passend zur Szene „Heilen statt töten“.',[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Wurzelschlag',[4,5,5,6,0],5],['Dornen',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Verneigung',[12,13,14,15,15,15],2.5]],'thorn'],
+ ['boss_roc','Sturmroc (Blütenorgel)','bosses2',2,'Graue Federn im Gefieder. Sturzflug, Federhagel, am Ende schüttelt er das Grau ab und fliegt davon.',[['Schweben',[0,1],4],['Flug',[2,3],4],['Sturzflug',[4,5,6,0],5],['Federn',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Davonfliegen',[12,13,14,15,15],2.5]],'feather'],
+ ['boss_frost','Frostkönigin (Ilse, Gipfelglocke)','bosses',2,'Eisring, Splitterfächer, Eiswand. Am Ende kniet sie, die Krone bricht, das Eis schmilzt.',[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Eisring',[4,5,6,0],5],['Splitter',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Tauen',[12,13,14,15,15,15],2.5]],'ice'],
+ ['boss_hydra','Kristallhydra (Versunkener Tempel)','bosses3',0,'Drei Köpfe, Kristallatem. Am Ende steigen aus jedem Maul kleine Lichter auf – die gefressenen Irrlichter.',[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Atem',[4,5,6,0],5],['Splitter',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Lichter',[12,13,14,15,15,15],2.5]],'ice'],
+ ['boss_kraken','Abgrundkrake (Leuchtturm)','bosses2',3,'Immer mit Wasser um den Leib. Tentakelschlag, Tinte, am Ende versinkt er.',[['Ruhe',[0,1],2],['Bewegen',[2,3],3],['Tentakelschlag',[4,5,6,0],5],['Tinte',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Versinken',[12,13,14,15,15,15],2.5]],'ink'],
+ ['boss_monarch','Schattenmonarch (Geisterbaum)','bosses3',2,'Schwerthieb, Leerenkugeln, die Krone lodert. Am Ende zerfällt er zu Sternen, Helm und Schwert bleiben.',[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Schwerthieb',[4,5,6,0],5],['Leerenkugeln',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Zerfall',[12,13,14,15,15,15],2.5]],'void'],
+];
+const KIRO=[
+ {id:'kiroA',t:'Kiro · Variante A „lesbar“',d:'Kleine, saubere Schritte zwischen den Bildern. Gut lesbar auf dem Handy.',src:'anim_kiroA',old:['story_b',[10,11],64],
+  seq:[['Ruhe',[0,1],2.5],['Kampfhaltung',[2,3],3],['Zauber',[4,5,6,7,2],7],['Sprint',[8,9],8],['Treffer',[10,11,11,2],6],['Wut',[13,12],3],['Schild',[14],1],['Flucht',[11,15],2.5]]},
+ {id:'kiroB',t:'Kiro · Variante B „dramatisch“',d:'Große Posen, Tinte als Würfelwolke, Teleport durch Würfel. Einige Bilder sind größer als andere – das würde ich vor dem Einbau angleichen.',src:'anim_kiroB',old:['story_b',[10,11],64],
+  seq:[['Ruhe',[0,1],3],['Spott',[2,3],2.5],['Zauber',[4,5,6,7,0],6],['Tinten-Sprung',[8,9,8,0],6],['Treffer',[10,11,11,0],6],['Wut',[12,13],3],['Schild',[14],1],['Flucht',[15],1]]},
+];
+
+// Figur in Spielgröße, vergrößert angezeigt
+function stage(cell,scale,zoom,bgCls,cap,foot){
+  const f=el('div','fig '+(bgCls||'')),S=Math.ceil(cell*scale*1.15),[cv,g]=cnv(S*zoom,S*zoom);f.append(cv);if(cap)f.append(el('div','cap',cap));
+  return {f,draw(src,sx,sy){g.clearRect(0,0,cv.width,cv.height);g.fillStyle='rgba(20,14,40,.34)';g.beginPath();g.ellipse(cv.width/2,(S-6)*zoom,cell*scale*0.28*zoom,4*zoom,0,0,7);g.fill();
+    const w=cell*scale*zoom;g.drawImage(src,sx||0,sy||0,cell,cell,cv.width/2-w/2,(S-6)*zoom-w*(foot??(cell===64?61:cell===96?92:124))/cell,w,w)}};
+}
+function animSection(out,id,title,desc,F,cell,scale,zoom,bg,old,seq,src){
+  out.append(el('h2',null,title));const P=el('div','panel');out.append(P);P.append(el('p','lead',desc));
+  const R=el('div','row');P.append(el('h3',null,'In Spielgröße ('+(zoom===3?'drei':'zwei')+'fach vergrößert)'),R);
+  if(old){const [im,cells,oc]=old,st=stage(oc,scale,zoom,'ref '+bg,'bisher');R.append(st.f);let k=0;const cols=im.width/oc;play({fps:2.5,tick(){const c=cells[k++%cells.length];st.draw(im,(c%cols)*oc,((c/cols)|0)*oc)}})}
+  for(const [name,fr,fps] of seq){const st=stage(cell,scale,zoom,bg,name);R.append(st.f);let k=0;play({fps,tick(){st.draw(F[fr[k++%fr.length]])}})}
+  P.append(el('h3',null,'Alle 16 Bilder'),framesStrip(F,cell,cell===64?2:1,bg),rawImg(src),vote(id,title));
+}
+
+(async()=>{
+  const out=document.getElementById('out'),meta=await (await fetch('../assets/sprites/meta.json?'+Date.now())).json();
+  // ---------------- Geschosse
+  const a1=el('h2',null,'Geschosse');a1.id='s-shot';out.append(a1);
+  let P=el('div','panel');out.append(P);P.append(el('p','lead','Jede Zeile: oben fliegt das bisherige Geschoss, unten das neue (4 Bilder Flug-Animation, ins Ziel gedreht). Am Ende der Einschlag. Zweifach vergrößert, Spielgröße etwa 20 Pixel.'));
+  const grid=el('div','row');P.append(grid);
+  for(const [sh,keys] of SHOTSHEETS){const im=await img('../art/gen/'+sh+'.png');if(!im){P.append(el('p',null,'Fehlt: '+sh));continue}
+    const F=prep(im,{cell:32,mode:'center',size:24});keys.forEach((k,i)=>SHOTS[k]=F.slice(i*4,i*4+4));}
+  for(const [sh,keys] of HITSHEETS){const im=await img('../art/gen/'+sh+'.png');if(!im)continue;const F=prep(im,{cell:48,mode:'center',size:40});keys.forEach((k,i)=>HITS[k]=F.slice(i*4,i*4+4));}
+  for(const k of Object.keys(SHOTINFO)){if(!SHOTS[k])continue;const [nm,who,oldk]=SHOTINFO[k],d=el('div','fig dark'),Wd=200,Hd=64,z=2,[c,g]=cnv(Wd*z,Hd*z);d.append(c,el('div','cap',nm));d.title=who;grid.append(d);
+    const a=-0.18+(k.length%3)*0.12;
+    play({fps:30,t:0,tick(){this.t=(this.t+1/30)%2.2;const t=this.t;g.setTransform(z,0,0,z,0,0);grass(g,Wd,Hd);
+      const hitT=1.45,x=Math.min(1,t/hitT)*170+14;
+      if(t<hitT){oldShot(g,oldk,Math.round(x),16);g.save();g.translate(Math.round(x),46+Math.round(Math.sin(a)*0));g.rotate(0);g.drawImage(SHOTS[k][((t*12)|0)%4],-16,-16);g.restore()}
+      else{const hf=HITS[HITOF[k]];const i=Math.min(3,((t-hitT)/0.09)|0);if(hf&&t-hitT<0.4)g.drawImage(hf[i],184-24,46-24)}
+      g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,31,Wd,2);g.font='8px PixelFont,monospace';g.fillStyle='#fff';g.fillText('bisher',3,9);g.fillText('neu',3,40);}});
+    const w2=el('div','cap',who);w2.style.maxWidth='400px';d.append(w2);}
+  P.append(el('h3',null,'Alle Geschoss-Bilder'));const fr=[];for(const k in SHOTS)fr.push(...SHOTS[k]);P.append(framesStrip(fr,32,2,'dark'));
+  for(const [sh] of SHOTSHEETS)P.append(rawImg('../art/gen/'+sh+'.png'));P.append(vote('shots','Geschosse'));
+  // ---------------- Einschläge
+  const a2=el('h2',null,'Einschläge');a2.id='s-hit';out.append(a2);P=el('div','panel');out.append(P);
+  P.append(el('p','lead','Bisher gab es keinen Einschlag – das Geschoss verschwand einfach. Neu: 4 Bilder Einschlag je Element, dreifach vergrößert.'));
+  const hr=el('div','row');P.append(hr);for(const k in HITNAME){if(!HITS[k])continue;const d=el('div','fig'),[c,g]=cnv(48*3,48*3);d.append(c,el('div','cap',HITNAME[k]));hr.append(d);let n=0;play({fps:10,tick(){g.clearRect(0,0,144,144);const i=n++%9;if(i<4)g.drawImage(HITS[k][i],0,0,144,144)}})}
+  for(const [sh] of HITSHEETS)P.append(rawImg('../art/gen/'+sh+'.png'));P.append(vote('hits','Einschläge'));
+  // ---------------- Schützen
+  const a3=el('h2',null,'Schützen & Geister');a3.id='s-mob';out.append(a3);
+  const brix=await img('../assets/sprites/hero_brix.png');
+  for(const [sh,title,list] of MOBSHEETS){
+    const im=await img('../art/gen/'+sh+'.png');P=el('div','panel');out.append(P);P.append(el('h3',null,title));if(!im){P.append(el('p',null,'Fehlt: '+sh));continue}
+    const rows=list.map(([,, osh,r,side])=>{const bb=meta[osh].meta[r*4+side*2];return {tall:bb[3]-bb[1]+1,foot:bb[3]}});
+    const F=prep(im,{cell:64,mode:'feet',rows});
+    for(let ri=0;ri<list.length;ri++){const [kind,nm,osh,r,side,sc,fly,shot,ds]=list[ri],oim=await img('../assets/sprites/'+osh+'.png'),idle=r*4+side*2,foot=rows[ri].foot;
+      const box=el('div','mob'),info=el('div');info.append(el('div','nm',nm),el('div','ds',ds),el('div','ds','Zeile '+(ri+1)+' im Blatt'));
+      const Wd=230,Hd=136,z=2,[c,g]=cnv(Wd*z,Hd*z),fg=el('div','fig');fg.append(c,el('div','cap','oben bisher · unten neu'));box.append(fg,info);P.append(box);
+      const mine=F.slice(ri*4,ri*4+4),lvl=[40,108],mx=38,tx=196;
+      const drawMob=(src,sx,sy,base,sxk,bob)=>{const w=64*sc,X=mx,Y=base-(fly?8:0)+bob;g.fillStyle='rgba(20,14,40,.34)';g.beginPath();g.ellipse(X,base,w*0.3,3,0,0,7);g.fill();g.save();g.translate(X,Y);g.scale(sxk,1);g.drawImage(src,sx,sy,64,64,-w/2,-w*foot/64,w,w);g.restore()};
+      const drawBrix=(base,hit)=>{const w=64*.62;g.fillStyle='rgba(20,14,40,.34)';g.beginPath();g.ellipse(tx,base,w*.28,3,0,0,7);g.fill();if(brix)g.drawImage(brix,0,0,64,64,tx-w/2+(hit?2:0),base-w*61/64,w,w)};
+      play({fps:30,t:0,tick(){this.t=(this.t+1/30)%3.2;const t=this.t;g.setTransform(z,0,0,z,0,0);grass(g,Wd,Hd);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,66,Wd,2);
+        const cols=oim.width/64,ox=(idle%cols)*64,oy=((idle/cols)|0)*64,bob=fly?Math.round(Math.sin(t*4)*2):0,rel=1.25,fl=0.75,hy=-22*sc;
+        // bisher: Figur wird beim Schuss 10 % breiter, Quadrat fliegt, kein Einschlag
+        const atk=t>=rel&&t<rel+0.35;drawBrix(lvl[0],0);drawMob(oim,atk?ox:(((t*2)|0)%2?ox+64:ox),oy,lvl[0],atk?1.1:1,bob);
+        if(shot&&t>=rel&&t<rel+fl)oldShot(g,SHOTINFO[shot][2],Math.round(mx+12+(tx-mx-12)*(t-rel)/fl),Math.round(lvl[0]-9.6-12+0));
+        // neu: Ausholen, Aufladen, Wurf, Flug, Einschlag; danach getroffen
+        let fr=null;if(t>=rel-0.5&&t<rel-0.25)fr=mine[0];else if(t>=rel-0.25&&t<rel)fr=mine[1];else if(t>=rel&&t<rel+0.3)fr=mine[2];else if(t>=2.5&&t<2.8)fr=mine[3];
+        const hitNow=shot?t>=rel+fl&&t<rel+fl+0.36:t>=rel+0.05&&t<rel+0.4;drawBrix(lvl[1],hitNow);
+        if(fr){const w=64*sc,Y=lvl[1]-(fly?8:0)+bob;g.fillStyle='rgba(20,14,40,.34)';g.beginPath();g.ellipse(mx,lvl[1],w*0.3,3,0,0,7);g.fill();g.drawImage(fr,0,0,64,64,mx-w/2,Y-w*foot/64,w,w)}else drawMob(oim,(((t*2)|0)%2?ox+64:ox),oy,lvl[1],1,bob);
+        if(shot&&SHOTS[shot]){if(t>=rel&&t<rel+fl){const x=mx+14+(tx-mx-14)*(t-rel)/fl;g.drawImage(SHOTS[shot][((t*12)|0)%4],Math.round(x-16),Math.round(lvl[1]-(fly?8:0)+hy-16))}
+          if(hitNow){const i=Math.min(3,((t-rel-fl)/0.09)|0),hf=HITS[HITOF[shot]];if(hf)g.drawImage(hf[i],tx-24,lvl[1]-22-24)}}
+        else if(!shot&&hitNow){const i=Math.min(3,((t-rel-0.05)/0.09)|0),hf=HITS.phys;if(hf)g.drawImage(hf[i],mx+18-24,lvl[1]-22-24)}
+      }});}
+    P.append(el('h3',null,'Alle 16 Bilder'),framesStrip(F,64,2,''),rawImg('../art/gen/'+sh+'.png'),vote(sh,title));
+  }
+  // ---------------- Bosse
+  const a4=el('h2',null,'Bosse');a4.id='s-boss';out.append(a4);out.append(el('p','lead','Die sechs Story-Bosse aus Akt I und II, je 16 Bilder: Ruhe, Bewegung, Signaturangriff, Fernangriff, Treffer, erschöpft (Sterne), Wut beim Phasenwechsel und ein Ende passend zur Geschichte.'));
+  for(const [sh,title,osh,ocell,desc,seq] of BOSSSETS){const im=await img('../art/gen/'+sh+'.png'),old=await img('../assets/sprites/'+osh+'.png');if(!im){out.append(el('p',null,'Fehlt: '+sh));continue}
+    const F=prep(im,{cell:128,mode:'sheet',tall:116,foot:124});animSection(out,sh,title,desc,F,128,0.6,2,'',old&&[old,[ocell],128],seq,'../art/gen/'+sh+'.png');}
+  // ---------------- Kiro und der Wächter
+  const a5=el('h2',null,'Kiro & der Wächter der Sonnenwarte');a5.id='s-kiro';out.append(a5);
+  const sb=await img('../assets/sprites/story_b.png'),b2=await img('../assets/sprites/bosses2.png');
+  for(const K of KIRO){const im=await img('../art/gen/'+K.src+'.png');if(!im)continue;const F=prep(im,{cell:64,mode:'sheet',tall:58,foot:61});animSection(out,K.id,K.t,K.d,F,64,0.62,3,'',[sb,K.old[1],64],K.seq,'../art/gen/'+K.src+'.png')}
+  {const im=await img('../art/gen/anim_waechter.png');if(im){const F=prep(im,{cell:128,mode:'sheet',tall:116,foot:124});animSection(out,'waechter','Wächter der Sonnenwarte','Mit Tinte in den Rissen, Faustschlag, Skarabäen, der Kniefall vor Brix, das Schwarz zwingt ihn hoch, am Ende bleibt nur das warme Auge.',F,128,0.6,2,'sand',[b2,[1],128],[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Faustschlag',[4,4,5,5,6,0],5],['Skarabäen',[7,0],2],['Treffer',[8,9,0],5],['Kniefall',[10,10,10,11,11],2],['Zerfall',[12,13,14,15,15,15],3]],'../art/gen/anim_waechter.png')}}
+  // ---------------- Finale (Akt III): Cydan in drei Phasen, Riesen-Effekte, Kiros letztes Duell – noch nicht abgestimmt
+  const a6=el('h2',null,'Finale · Entwurf (noch nicht im Spiel)');a6.id='s-fin';out.append(a6);
+  out.append(el('p','lead','Für Akt III: Kiros letztes Duell in der Kultfestung und der Endkampf gegen Cydan, den Übermaler, mit drei Masken-Phasen (Nachbar, Prophet, Nichts). Die Phasen 1 und 2 enden mit dem Übergang in die nächste Gestalt. Phase 3 gibt es in zwei Varianten; die Riesen-Effekte werden über das ganze Kampffeld gelegt. Bewusst größer und wilder als alles davor.'));
+  const FIN=[
+   ['fin_cydan1','Cydan · Phase 1 „Der Nachbar“','Porzellanmaske, von Tinte gehalten. Am Ende bricht die Maske und der Prophet kommt hervor.',128,84,124,0.62,2,[['Ruhe',[0,1],2],['Gehen',[2,3],3],['Tintenring',[4,5,6,0],5],['Klecksen',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Wut',[11],1],['Maske bricht',[12,13,14,15,15,15],2.5]],[['story_a',[4,5]],64]],
+   ['fin_cydan2','Cydan · Phase 2 „Der Prophet“','Schwebt über einem Tintensee, Krone aus Würfeln. Am Ende verschlingt ihn das Schwarz.',128,96,124,0.62,2,[['Schweben',[0,1],2],['Gleiten',[2,3],3],['Pinselstrich',[4,5,6,0],5],['Leerenfächer',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['Predigt',[11],1],['Verschlungen',[12,13,14,15,15,15],2.5]],[['story_b',[0,1]],64]],
+   ['fin_cydan3a','Cydan · Phase 3 „Das Nichts“ – Variante A Titan','Riese aus Tintenwürfeln, Cydans Masken kreisen um den Kopf. Am Ende malt Brix den Riss zu, übrig bleibt ein kleiner grauer Mann.',128,124,126,1.0,2,[['Ruhe',[0,1],2],['Kriechen',[2,3],3],['Fausthieb',[4,5,6,0],5],['Maskenranken',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['„Seht mich an!“',[11],1],['Zugemalt',[12,13,14,15,15,15],2]],null],
+   ['fin_cydan3b','Cydan · Phase 3 „Das Nichts“ – Variante B Riss','Ein Riss in der Welt selbst, wie eine zerrissene Leinwand; Cydans Gesicht und Hände drücken heraus. Am Ende näht goldene Farbe ihn zu.',128,124,126,1.0,2,[['Ruhe',[0,1],2],['Wandern',[2,3],3],['Händeschlag',[4,5,6,0],5],['Splitterstrom',[7,0],2],['Treffer',[8,9,0],5],['Erschöpft',[10],1],['„Seht mich an!“',[11],1],['Zugenäht',[12,13,14,15,15,15],2]],null],
+   ['fin_kiroA','Kiros letztes Duell · Variante A „Tintenflügel“','Flügel aus Würfeln, Teleport-Hieb, schwarzer Komet. Am Ende erreicht Mira ihn: die Flügel brechen, er schaut auf seine Hände.',96,70,92,0.62,3,[['Ruhe',[0,1],3],['Sprint',[2,3],6],['Teleport-Hieb',[4,5,6,0],6],['Komet',[7,0],2],['Treffer',[8,9,0],6],['Erschöpft',[10],1],['Wut',[11],2],['Mira erreicht ihn',[12,13,14,15,15,15],2]],[['story_b',[10,11]],64]],
+   ['fin_kiroB','Kiros letztes Duell · Variante B „Zwei Klingen“','Kampfspiel-Stil mit zwei Tintenklingen, Wirbel, Bumerang-Wurf, Großschwert in der Wut. Am Ende kniet er weinend mit dem Fischerknoten.',96,70,92,0.62,3,[['Ruhe',[0,1],3],['Sprint',[2,3],6],['Klingenwirbel',[4,5,6,0],6],['Bumerang',[7,0],2],['Treffer',[8,9,0],6],['Erschöpft',[10],1],['Großschwert',[11],2],['Mira erreicht ihn',[12,13,14,15,15,15],2]],[['story_b',[10,11]],64]],
+  ];
+  for(const [id,title,desc,cell,tall,foot,scale,zoom,seq,old] of FIN){const im=await img('../art/gen/'+id+'.png');if(!im){out.append(el('p',null,'Fehlt noch: '+id));continue}
+    const F=prep(im,{cell,mode:'sheet',tall,foot});let ol=null;if(old){const oi=await img('../assets/sprites/'+old[0][0]+'.png');ol=[oi,old[0][1],old[1]]}
+    animSection(out,id,title,desc,F,cell,scale,zoom,'dark',null,seq,'../art/gen/'+id+'.png');
+    if(ol){const sec=out.lastElementChild.querySelector('.row'),st=stage(64,0.62,zoom,'ref dark','bisher (Story-Figur)');sec.prepend(st.f);let k=0;const cols=ol[0].width/64;play({fps:2.5,tick(){const c=ol[1][k++%ol[1].length];st.draw(ol[0],(c%cols)*64,((c/cols)|0)*64)}})}}
+  {const im=await img('../art/gen/fin_fx.png');if(im){const F=prep(im,{cell:128,mode:'center',size:124});const P2=el('div','panel');out.append(el('h2',null,'Finale · Riesen-Effekte'),P2);
+    P2.append(el('p','lead','Werden im Endkampf über mehrere Felder gelegt (Tintenwelle, schwarze Sonne, Lösch-Pinselstrich, Maskensturm).'));const R2=el('div','row');P2.append(R2);
+    ['Tintenwelle','Schwarze Sonne','Lösch-Strich','Maskensturm'].forEach((n,r)=>{const d=el('div','fig dark'),[c,g]=cnv(256,256);d.append(c,el('div','cap',n));R2.append(d);let k=0;play({fps:7,tick(){g.clearRect(0,0,256,256);const i=k++%6;if(i<4)g.drawImage(F[r*4+i],0,0,256,256)}})});
+    P2.append(framesStrip(F,128,1,'dark'),rawImg('../art/gen/fin_fx.png'),vote('fin_fx','Finale · Riesen-Effekte'))}}
+  let t0=performance.now();for(const p of players)p.next=0;
+  const loop=now=>{const t=(now-t0)/1000;for(const p of players){if(t>=p.next){p.tick();p.next=t+1/p.fps}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+})();
+document.getElementById('exp').onclick=()=>{const txt=VOTES.map(([id,l])=>{const s=store[id]||{};return l+': '+(s.v==='ok'?'gefällt':s.v==='no'?'eher nicht':'–')+(s.n?' – '+s.n:'')}).join('\n');navigator.clipboard?.writeText(txt);document.getElementById('exp').textContent='kopiert ✓';};
+</script>
+</body></html>

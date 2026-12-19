@@ -1,0 +1,13 @@
+# App-Signierschlüssel und sein Passwort: bleiben nur lokal, nie hochladen!
+android/keystore/
+*.jks
+*.keystore
+
+# Python / System
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+
+# Trailer bleiben nur lokal
+trailer/

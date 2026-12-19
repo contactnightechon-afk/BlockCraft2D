@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Dimensionen 2.0 · Aussehen &amp; Leben</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="abstimmung.css">
+<style>.liste{margin:6px 0 0;padding-left:18px;color:#d8d2c4;font-size:14px}.liste li{margin:2px 0}.liste b{color:#f2e6c8}</style>
+</head><body><main>
+<h1>Dimensionen 2.0 · <span>Aussehen &amp; Leben</span></h1>
+<p class="lead">Heute sind die vier Reiche in Pocket eine einfarbige Fläche mit ein paar Inseln, drei Requisiten und Rätseln aus der Oberwelt. Im großen BlockCraft sind die Sternen-Dimension
+und das Wasserreich dicht, farbig, voller Licht und Wesen. Dieses Blatt zeigt je Reich: <b>heute in Pocket</b>, <b>die Vorlage aus dem großen Spiel</b> (echte Aufnahmen von heute)
+und <b>zwei Zielbilder</b> (KI-Entwürfe im Pocket-Stil). Bitte je Reich eine Richtung wählen und die Fragen unten beantworten, dann „Ergebnis kopieren“.</p>
+<div class="note">Die Zielbilder zeigen Stimmung, Farben und Dichte – nicht jede Kachel. Nach deiner Wahl kommt wie immer erst ein Musterbogen mit echten Spielkacheln und Wesen, dann der Einbau.
+Die Regeln aus dem Wasserreich gelten für alle Reiche: dicht und abstrakt, offener Himmel, keine Häuser, kein Oberwelt-Block, Effekte in der Welt statt als Bildschirm-Filter.</div>
+<p class="toc" id="toc"></p>
+<div id="punkte"></div>
+</main>
+<button class="btn" id="exp">Ergebnis kopieren</button>
+<div id="zoom"><img alt=""></div>
+<script>
+const K = 'konzept_bilder/', R3 = K + 'ref3d/', A = '../art/gen/';
+const L = a => '<ul class="liste">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+window.SEITE = { key: 'bc_pocket_dimensionen20_v1', titel: 'Dimensionen 2.0 · Aussehen & Leben', punkte: [
+ { id: 'stern', t: 'Sternenmeer', text: 'Vorlage ist die Sternen-Dimension: schwarze Inseln aus „Sternen-Schwarz“ voller wandernder Sternpunkte, jede Blockkante glimmt pastell (lila, türkis, pfirsich), darunter endlose Leere mit Nebeln, Kreuzsternen, schwebenden Drahtwürfeln und Pixel-Konfetti. In Pocket schweben die Inseln dann wirklich – unter ihnen sieht man das All (eigene Hintergrund-Ebene, die sich langsamer bewegt).',
+   jetzt: [[K + 'dim_jetzt_100.png', 'Pocket heute'], [R3 + 'stern_insel.jpg', 'Großes Spiel: Insel'], [R3 + 'stern_nachbar.jpg', 'Großes Spiel: Nachbarinseln'], [R3 + 'stern_unten.jpg', 'Großes Spiel: von unten']],
+   vars: [
+    { k: 'A', n: 'Treu nach dem großen Spiel', bild: A + 'dim_stern_a.png', p: L(['<b>Boden:</b> Sternen-Schwarz mit glimmenden Kanten, Sternwiese mit türkisen Funken', '<b>Leben:</b> Sternquallen, Lichtfalter, Kristallbäume, Sternblumen', '<b>Wege:</b> Lichtbrücken zwischen den Inseln (gehen an, wenn man nah ist)', '<b>Hintergrund:</b> All mit Nebeln, Kreuzsternen und Drahtwürfeln, die vorbeiziehen']) },
+    { k: 'B', n: 'Sternbild-Garten', bild: A + 'dim_stern_b.png', p: L(['<b>Rätsel im Boden:</b> Sternbilder als leuchtende Linien – Sterne der Reihe nach berühren', '<b>Leben:</b> Sternfüchse aus Licht, leuchtende Kristallbäume, Teich aus flüssigem Sternenlicht', '<b>Rand:</b> Lichtfälle stürzen von den Inseln ins All', 'Bunter und verspielter, weniger streng']) },
+    { k: 'C', n: 'Mischung', p: 'Grundlook aus A (Sternen-Schwarz, Kanten, Drahtwürfel), dazu Sternbild-Rätsel, Lichtfälle und Sternteich aus B.' }] },
+ { id: 'flut', t: 'Flutenreich', text: 'Vorlage ist das Wasserreich mit seinen vier Großräumen Perlküste, Jadeland, Dämmerhochland und Frostgischt, mit Gezeiten, Himmelsströmen, Blaslöchern, Perlmuscheln und Quellschreinen. Die 316 schon abgenommenen Kacheln aus aqua3 lassen sich für die Böden fast direkt übernehmen.',
+   jetzt: [[K + 'dim_jetzt_101.png', 'Pocket heute'], [R3 + 'wasser_ankunft.jpg', 'Großes Spiel: Ankunft'], [R3 + 'wasser_korallen.jpg', 'Korallenterrassen'], [R3 + 'wasser_quallenwald.jpg', 'Quallenwald'], [R3 + 'wasser_daemmerhain.jpg', 'Dämmerhain'], [R3 + 'wasser_brandung.jpg', 'Brandungsgebirge']],
+   vars: [
+    { k: 'A', n: 'Perlküste bei Ebbe', bild: A + 'dim_flut_a.png', p: L(['<b>Gezeiten:</b> Watt wird Feld für Feld zu Wasser und wieder zu nassem Sand', '<b>Leben:</b> Korallenbäume, Perlmuscheln (offen bei Flut), Krabben, Quallen im Flachwasser', '<b>Bewegung:</b> Blaslöcher als Sprungfelder, Korallenterrassen mit Wasserfällen', 'Glitzern und Lichtnetz auf dem Wasser']) },
+    { k: 'B', n: 'Jadeland & Dämmerhochland', bild: A + 'dim_flut_b.png', p: L(['<b>Sektoren:</b> grüner Quallenwald geht in violetten Dämmerhain über', '<b>Himmelsstrom:</b> Wasserfall aus einer schwebenden Insel (ihr Schatten liegt auf dem Boden)', '<b>Leben:</b> Fische und Blasen schweben durch die Luft, Lichtstrahlen, Nebelbänke', 'Bild ist zu schräg gezeichnet – im Spiel bleibt die normale Draufsicht']) },
+    { k: 'C', n: 'Alle vier Großräume', p: 'Wie im großen Spiel: Perlküste (A) im Süden, Jadeland und Dämmerhochland (B) im Westen und Norden, dazu Frostgischt (Eis-Blau, Gischtklippen) im Osten. Ausgeglichen nach Fläche wie im Wasserreich.' }] },
+ { id: 'glut', t: 'Glutreich', text: 'Das große Spiel hat kein eigenes Feuerreich, aber das Basalt-„Feuerland“ (0.81): Basaltsäulen, Lavaströme, Sinterterrassen mit türkisen Becken, Geysire, Schwefel, Obsidian, Glutblüten, Aschefalter und Lavakäfer. Das ist die Vorlage.',
+   jetzt: [[K + 'dim_jetzt_102.png', 'Pocket heute'], [R3 + 'glut_sinter.jpg', 'Großes Spiel: Sinterterrassen'], [R3 + 'glut_glasfall.jpg', 'Glasfall'], [R3 + 'glut_nacht.jpg', 'Feuerland bei Nacht']],
+   vars: [
+    { k: 'A', n: 'Glutgarten', bild: A + 'dim_glut_a.png', p: L(['<b>Boden:</b> Sechseck-Basaltsäulen in verschiedenen Höhen, Lavaflüsse mit treibenden Schollen', '<b>Gegenfarbe:</b> türkise Sinterbecken mit Dampf', '<b>Leben:</b> Glutblüten, Schwefelkristalle, Aschefalter, Lavakäfer', '<b>Bewegung:</b> Geysir-Aufzüge zu höheren Terrassen']) },
+    { k: 'B', n: 'Obsidian-Nacht', bild: A + 'dim_glut_b.png', p: L(['<b>Stimmung:</b> dunkles Glas, nur Magma-Adern und Kristalle leuchten', '<b>Leben:</b> Feuergeister, Salamander, Glutregen', '<b>Wahrzeichen:</b> Feuerschrein mit Hörnern und Schalen am Lavasee', 'Mehr Spannung, dunkler, gefährlicher']) },
+    { k: 'C', n: 'Tag/Nacht im Reich', p: 'Das Reich wechselt mit der Spieluhr: tagsüber Glutgarten (A), nachts Obsidian-Nacht (B) – Glutblüten schließen sich, Magma-Adern und Kristalle leuchten auf.' }] },
+ { id: 'skizze', t: 'Skizzenreich', text: 'Vorlage ist das Skizzenland des großen Spiels (graue Bleistift-Welt). Das Ausmalen ist schon heute die eigene Mechanik des Skizzenreichs – das bleibt und wird zum Herz des Reichs: Die Welt ist Papier, und wo du malst, wird sie lebendig.',
+   jetzt: [[K + 'dim_jetzt_103.png', 'Pocket heute']],
+   vars: [
+    { k: 'A', n: 'Bleistift & Wasserfarbe', bild: A + 'dim_skizze_a.png', p: L(['<b>Boden:</b> cremefarbenes Papier, Schraffur, Linealstriche, Radierkrümel', '<b>Ausmalen:</b> bemalte Stellen werden zur bunten Pixelwelt, Farbe läuft weich in den Bleistift aus', '<b>Wahrzeichen:</b> Riesenbleistift, Farbtöpfe, Radiergummi', '<b>Leben:</b> Papier-Schmetterlinge, Tintenwesen']) },
+    { k: 'B', n: 'Märchenbuch aus Tinte', bild: A + 'dim_skizze_b.png', p: L(['<b>Boden:</b> Tinte und zarte Aquarell-Flächen, schwebende Papierinseln mit Reißkante', '<b>Farbbrunnen:</b> spritzt Farbtropfen, die den Boden einfärben', '<b>Leben:</b> Origami-Vögel und -Fische in der Luft, Kritzelwesen', 'Verspielter, mehr Pastell']) },
+    { k: 'C', n: 'Mischung', p: 'Papier und Bleistift aus A als Grundzustand; Farbbrunnen, Origami-Wesen und Papierinseln aus B.' }] },
+ { id: 'leben', t: 'Wesen aller Reiche', text: 'Heute gibt es in den Reichen nur Gegner aus dem allgemeinen Pool. Vorschlag: je Reich 4 eigene friedliche Wesen, die herumschweben, fliehen oder neugierig näherkommen (höchstens ~10 gleichzeitig). Erste Entwürfe – Reihe 1 Sterne, 2 Fluten, 3 Glut, 4 Skizze.',
+   gross: [[A + 'dim_leben.png', 'Entwurf: Sternqualle, Lichtfalter, Sternfuchs, Würfelgeist · Krabbe, Quallenbaum, Himmelsfisch, Perlmuschel · Aschefalter, Lavakäfer, Feuergeist, Salamander · Papierfalter, Origami-Vogel, Kritzelwesen, Tintenklecks']],
+   vars: [
+    { k: 'A', n: 'Ja, so', p: 'Diese Wesen als Grundlage nehmen und im Musterbogen sauber im Pocket-Sprite-Stil (mit Animationen) zeichnen.' },
+    { k: 'B', n: 'Ja, aber anders', p: 'Idee gut, Wesen bitte anders – im Kommentar schreiben, welche raus/rein sollen.' }] },
+ { id: 'licht', t: 'Licht & Atmosphäre', text: 'Heute haben Sternenmeer, Flutenreich und Glutreich dieselbe feste Abdunklung (40 %) und kein eigenes Licht. Vorschlag für alle Reiche – Effekte liegen in der Welt, nicht als Filter über dem Bild.',
+   vars: [
+    { k: 'A', n: 'Eigenes Licht je Reich', p: L(['<b>Sterne:</b> fast dunkel, Licht kommt nur von glimmenden Kanten, Kristallen, Quallen', '<b>Fluten:</b> hell, Gezeitenhimmel tönt das Licht (Ebbe warm, Flut kühl), Lichtnetz auf Wasser', '<b>Glut:</b> dunkel-warm, Lava strahlt orange auf alles in der Nähe', '<b>Skizze:</b> Papierhell; bemalte Stellen bekommen Sonnenlicht und Schatten']) },
+    { k: 'B', n: 'A + Tiefe', p: 'Wie A, dazu Hintergrund-Ebenen, die sich langsamer bewegen (All unter den Sterninseln, Wolken/Inseln über dem Flutenreich, Rauch über dem Glutreich), und Schatten schwebender Inseln auf dem Boden.' },
+    { k: 'C', n: 'B + Wetter je Reich', p: 'Wie B, dazu Wetter: Sternschnuppen-Regen, Gischtnebel und Sprühregen, Ascheregen und Glutsturm, Farbregen im Skizzenreich – jeweils selten und kurz.' }] },
+ { id: 'f1', t: 'Frage: Siegel im Flutenreich', text: 'Das Wasserreich hat 4 Quellschreine, Pocket hat heute 3 Siegel pro Reich.',
+   vars: [{ k: '4', n: 'Vier, wie im Original', p: 'Je Großraum ein Quellschrein (meine Empfehlung).' }, { k: '3', n: 'Drei wie überall', p: 'Gleich viele wie in den anderen Reichen.' }] },
+ { id: 'f2', t: 'Frage: Boss oder friedliches Ende', text: 'Das Wasserreich hat keinen Boss, das Ziel ist der Quellthron. Pocket ist ein Action-RPG.',
+   vars: [{ k: 'A', n: 'Eigener Boss', p: 'Eigener Boss im Herz der Tiefe statt des Kraken aus dem allgemeinen Pool; an der Oberfläche nur friedliche Wesen (meine Empfehlung).' }, { k: 'B', n: 'Friedlich', p: 'Kein Boss – der Quellthron ist das Ziel, dazu eine große Belohnungs-Szene.' }] },
+ { id: 'f3', t: 'Frage: Name', vars: [{ k: 'A', n: 'Flutenreich', p: 'Name bleibt, wie in Pocket bisher.' }, { k: 'B', n: 'Wasserreich', p: 'Wie im großen Spiel.' }] },
+ { id: 'f4', t: 'Frage: Welches Reich zuerst', text: 'Im Masterplan (D5) war schon „Flutenreich zuerst“ gewählt, weil dafür am meisten fertig ist. Nach diesem Blatt vielleicht anders?',
+   vars: [{ k: 'Fluten', n: 'Flutenreich', p: 'Wie geplant – die meisten Kacheln gibt es schon.' }, { k: 'Sterne', n: 'Sternenmeer', p: 'Am wenigsten Kunst nötig (Sternen-Schwarz + Kanten), schnell großer Unterschied.' }, { k: 'Glut', n: 'Glutreich', p: '' }, { k: 'Skizze', n: 'Skizzenreich', p: '' }] }
+]};
+</script>
+<script src="abstimmung.js"></script>
+</body></html>

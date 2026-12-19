@@ -1,0 +1,45 @@
+{
+  "group_id": "b99c4b2d-35b1-44d2-b9aa-72a45c8732e0",
+  "states": [
+    {
+      "character": {
+        "id": "1c16ccb2-05f3-4f5a-b5f3-15c89fb58a97",
+        "name": "Idle",
+        "prompt": "young heroic miner adventurer, fire element. Orange steel hard-hat helmet with a bright glowing mining lamp on the front, short spiky copper-red hair under the helmet, determined friendly face with big expressive eyes. Rust-red padded work jacket with glowing ember-orange seams and soot patches, rolled sleeves, thick leather gloves, brown leather tool belt with pouches, dark trousers, heavy steel-toed boots. Small leather backpack with a coiled rope. Holds a sturdy pickaxe whose iron head glows like hot embers. Warm palette: orange, crimson, charcoal, with ember-yellow glow accents. Strong distinct silhouette, sturdy stocky build, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T10:55:16.878105+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk4": {
+            "south": [
+              "Idle/animations/walk4/south/frame_000.png",
+              "Idle/animations/walk4/south/frame_001.png",
+              "Idle/animations/walk4/south/frame_002.png",
+              "Idle/animations/walk4/south/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T11:05:28.294508"
+}

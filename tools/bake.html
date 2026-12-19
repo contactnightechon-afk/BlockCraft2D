@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Bake – KI-Bögen auf Pixelraster</title>
+<style>body{background:#1d2030;color:#dfe6ff;font:13px system-ui;margin:16px}canvas{image-rendering:pixelated;background:repeating-conic-gradient(#2a2f45 0 25%,#232739 0 50%) 0 0/16px 16px;margin:6px;vertical-align:top}</style></head>
+<body><h3>Bake: art/gen/*.png → assets/sprites/*.png (+ Meta)</h3><div id="out"></div>
+<script>
+// Jede Quelle: Raster cols×rows, Faktor f (Quell-Pixel je Spiel-Pixel), soft = weiche Alpha-Stufen (Effekte)
+const JOBS=[
+ ['hero_brix',4,4,4],['hero_mira',4,4,4],['hero_volt',4,4,4],['hero_fern',4,4,4],
+ ['animals',4,4,4],['monsters1',4,4,4],['monsters2',4,4,4],['bosses',2,2,4],['props',4,4,4],
+ ['ui',4,4,4],['fx1',4,4,4,1],['fx2',4,4,4,1],
+ ['animals2',4,4,4],['monsters3',4,4,4],['monsters4',4,4,4],['monsters5',4,4,4],['bosses2',2,2,4],['bosses3',2,2,4],
+ ['npcs1',4,4,4],['npcs2',4,4,4],['props2',4,4,4],['props3',4,4,4],['props4',4,4,4],['fx3',4,4,4,1],
+ ['trees1',4,4,4],['trees2',4,4,4],['flora1',4,4,4],['flora2',4,4,4],['decor1',4,4,4],['decor2',4,4,4],['monsters6',4,4,4],['animals3',4,4,4],
+ ['trees3',4,4,2],['wonders1',4,4,2],['civ1',4,4,2],['civ2',4,4,2],['civ3',4,4,2]]; // Riesen und Wahrzeichen der Sondergebiete: 64er-Kunst → 128er-Zellen (gleiche Pixelgröße wie die übrigen Bögen)
+// ?only=a,b → nur diese Bögen backen, übrige Meta-Einträge bleiben erhalten
+const ONLY=(new URLSearchParams(location.search).get('only')||'').split(',').filter(Boolean);
+const save=(p,b)=>fetch('/__save/'+p,{method:'POST',body:b}).then(r=>r.text());
+async function load(n){const im=new Image();im.src='../art/gen/'+n+'.png?'+Date.now();await im.decode();return im}
+function bake(im,cols,rows,f,soft){
+ const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const S=g.getImageData(0,0,W,H).data,ow=W/f|0,oh=H/f|0,o=document.createElement('canvas');o.width=ow;o.height=oh;const og=o.getContext('2d'),O=og.createImageData(ow,oh),D=O.data;
+ for(let ty=0;ty<oh;ty++)for(let tx=0;tx<ow;tx++){const B=new Map();let op=0,as=0;
+  for(let y=ty*f;y<ty*f+f;y++)for(let x=tx*f;x<tx*f+f;x++){const i=(y*W+x)*4,a=S[i+3];as+=a;if(a<110)continue;op++;
+   const k=(S[i]>>4)<<8|(S[i+1]>>4)<<4|(S[i+2]>>4);let e=B.get(k);if(!e)B.set(k,e=[0,0,0,0]);e[0]++;e[1]+=S[i];e[2]+=S[i+1];e[3]+=S[i+2]}
+  const j=(ty*ow+tx)*4,am=as/(f*f);
+  if(soft){if(am<40)continue}else if(op<f*f*.42)continue;
+  let best=null;for(const e of B.values())if(!best||e[0]>best[0])best=e;
+  if(!best){// nur halbtransparent: Mittelwert nehmen
+   let r=0,gg=0,b=0,n=0;for(let y=ty*f;y<ty*f+f;y++)for(let x=tx*f;x<tx*f+f;x++){const i=(y*W+x)*4;if(S[i+3]<30)continue;r+=S[i];gg+=S[i+1];b+=S[i+2];n++}
+   if(!n)continue;best=[n,r,gg,b]}
+  D[j]=best[1]/best[0];D[j+1]=best[2]/best[0];D[j+2]=best[3]/best[0];
+  D[j+3]=soft?(am>200?255:am>130?200:am>75?140:90):255}
+ // einzelne lose Pixel entfernen (keine Nachbarn)
+ if(!soft)for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const j=(y*ow+x)*4;if(!D[j+3])continue;let n=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<ow&&Y<oh&&D[(Y*ow+X)*4+3])n++}if(!n)D[j+3]=0}
+ og.putImageData(O,0,0);
+ // Meta: Begrenzung je Zelle (für Fußpunkt/Trefferbox)
+ const cw=ow/cols,ch=oh/rows,meta=[];
+ for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  for(let y=r*ch;y<r*ch+ch;y++)for(let x=q*cw;x<q*cw+cw;x++)if(D[(y*ow+x)*4+3]){x0=Math.min(x0,x-q*cw);x1=Math.max(x1,x-q*cw);y0=Math.min(y0,y-r*ch);y1=Math.max(y1,y-r*ch)}
+  meta.push(x1<0?null:[x0,y0,x1,y1])}
+ return {o,meta,cw,ch}}
+(async()=>{const out=document.getElementById('out'),M=ONLY.length?await fetch('../assets/sprites/meta.json?'+Date.now()).then(r=>r.json()):{};
+ for(const [n,cols,rows,f,soft] of JOBS){if(ONLY.length&&!ONLY.includes(n))continue;const im=await load(n),{o,meta,cw,ch}=bake(im,cols,rows,f,soft);M[n]={cols,rows,cw,ch,meta};
+  await save('assets/sprites/'+n+'.png',o.toDataURL('image/png'));
+  const v=document.createElement('canvas');v.width=o.width*3;v.height=o.height*3;const vg=v.getContext('2d');vg.imageSmoothingEnabled=false;vg.drawImage(o,0,0,v.width,v.height);
+  const d=document.createElement('div');d.textContent=n+' '+o.width+'×'+o.height;d.appendChild(v);out.appendChild(d)}
+ await save('assets/sprites/meta.json',JSON.stringify(M));window.READY=1})();
+</script></body></html>

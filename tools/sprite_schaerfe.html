@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BlockCraft: A Pocket Adventure – Warum Figuren im Spiel unscharf wirken</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:PixelFont;src:url(../css/fonts/blockcraft-pixel.ttf)}
+:root{--bg:#141518;--pan:#26272c;--pan3:#393a41;--hi:#4c4e57;--lo:#0d0e10;--tx:#ece6d8;--mu:#a49f93;--ac:#e0a943}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 28px 120px}
+h1{font:700 30px PixelFont,monospace;margin:4px 0}h1 span{color:var(--ac)}
+h2{font:700 22px PixelFont,monospace;margin:36px 0 8px;padding-bottom:6px;border-bottom:2px solid #2b2c31}
+.lead{color:var(--mu);max-width:950px}
+.panel{background:var(--pan);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #1c1d21,3px 3px 0 #0a0b0c;padding:14px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse}th{font:13px PixelFont,monospace;color:#f2e6c8;padding:4px 8px;text-align:center;vertical-align:bottom}
+td{padding:4px 8px;text-align:center;vertical-align:bottom}td canvas{image-rendering:pixelated;display:inline-block;background:#4f7d3c}
+th.v{color:var(--ac)}
+.btn{font:14px PixelFont,monospace;color:var(--tx);background:var(--pan3);border:2px solid var(--lo);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #222328;padding:4px 11px;cursor:pointer}
+.btn.on{background:#3d6b2a}
+.vote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+ul{margin:4px 0 0 18px;color:var(--mu)}
+</style></head><body><main>
+<h1>Warum Figuren im Spiel <span>unscharf</span> wirken</h1>
+<p class="lead">Die Sprite-Bilder sind fein gemalt, im Spiel wirken sie aber grob. Das liegt nicht an den Bildern, sondern an zwei Schritten beim Zeichnen:</p>
+<ul>
+<li><b>Cel-Shading</b> legt über jede Figur eine harte, kühle Schattenhälfte und ein grelles Glanzlicht. Gesichter werden halb blau, helle Stellen überstrahlen, und feine Details wie Augen, Bart und Muster gehen unter.</li>
+<li><b>Krummer Maßstab:</b> Eine Figur hat 64 Pixel und wird mit Faktor 0,62 mal Bildschirmmaßstab gezeichnet. Bei Maßstab 1 (Grafik „Schnell“) fallen 24 von 64 Pixelreihen einfach weg. Bei 2 oder 3 werden die Pixel ungleich breit, Augen und Gesichter wirken dann schief.</li>
+</ul>
+<p class="lead">Hier siehst du dieselben Figuren so, wie der Bildschirm sie zeigt, also in echter Pixelgröße. Ganz links steht das Original. <b>A</b> ist der jetzige Zustand im Spiel. <b>B</b> hat ein sanftes Cel-Shading: Schlagschatten und Randlicht bleiben, die Schattenhälfte ist nur leicht. <b>C</b> skaliert scharf: erst ganzzahlig vergrößert, dann sauber verkleinert, sodass alle Pixel gleich breit wirken. <b>D</b> kombiniert B und C. Nichts davon ist im Spiel geändert.</p>
+<div class="vote"><button class="btn" id="lupe">Lupe ×3</button><span class="lead" style="margin:0">vergrößert alle Bilder, damit man die Pixel genau sieht</span></div>
+<div id="out"></div>
+<h2>Deine Wahl</h2>
+<div class="panel"><div class="vote" id="choice"></div></div>
+</main>
+<script type="module">
+import { CEL, installCel } from '../js/celshade.js';
+const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const SH={n1:'../assets/sprites/npcs1.png',n2:'../assets/sprites/npcs2.png',b2:'npc_block2.png',m2:'../assets/sprites/monsters2.png',m5:'../assets/sprites/monsters5.png',an:'../assets/sprites/animals.png'};
+const LIST=[['n1',0,0,'Ansel'],['n1',128,64,'Rucksack-Junge'],['n1',128,128,'Gelehrter'],['n2',128,0,'Forscher'],['b2',0,0,'Kiro (neu)'],['b2',0,64,'Cydan (neu)'],['m5',0,128,'Skelettmagier'],['m2',128,64,'Kultist'],['an',0,64,'Kuh']];
+const IM={};for(const k in SH)IM[k]=await img(SH[k]);
+const DPR=devicePixelRatio||1;
+// sanftes Cel-Shading: gleiche Kuppel-Normale wie im Spiel, aber milde Stufen
+const LV=(()=>{const x=-0.55,y=-0.62,z=0.56,l=Math.hypot(x,y,z);return[x/l,y/l,z/l]})();const cl=v=>v<0?0:v>255?255:v;
+function softShade(im,sx,sy,sw,sh){const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
+ const id=g.getImageData(0,0,sw,sh),d=id.data,N=sw*sh;const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=d[i*4+3]<100?0:1e9;
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=y*sw+x;if(!D[i])continue;let v=D[i];v=x>0?Math.min(v,D[i-1]+1):1;v=y>0?Math.min(v,D[i-sw]+1):Math.min(v,1);if(x>0&&y>0)v=Math.min(v,D[i-sw-1]+1.41);if(x<sw-1&&y>0)v=Math.min(v,D[i-sw+1]+1.41);D[i]=v}
+ for(let y=sh-1;y>=0;y--)for(let x=sw-1;x>=0;x--){const i=y*sw+x;if(!D[i])continue;let v=D[i];v=x<sw-1?Math.min(v,D[i+1]+1):Math.min(v,1);v=y<sh-1?Math.min(v,D[i+sw]+1):Math.min(v,1);if(x<sw-1&&y<sh-1)v=Math.min(v,D[i+sw+1]+1.41);if(x>0&&y<sh-1)v=Math.min(v,D[i+sw-1]+1.41);D[i]=v}
+ let mx=1;for(let i=0;i<N;i++)if(D[i]<1e8&&D[i]>mx)mx=D[i];const R=Math.max(4,mx*0.9);const Z=new Float32Array(N);
+ for(let i=0;i<N;i++){if(!D[i])continue;const t=Math.min(1,D[i]/R);Z[i]=Math.sqrt(1-(1-t)*(1-t))*R}
+ let bottom=0;for(let y=sh-1;y>=0&&!bottom;y--)for(let x=0;x<sw;x++)if(D[y*sw+x]){bottom=y;break}
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=y*sw+x,o=i*4;if(!D[i])continue;const zl=x>0?Z[i-1]:0,zr=x<sw-1?Z[i+1]:0,zu=y>0?Z[i-sw]:0,zd=y<sh-1?Z[i+sw]:0;
+  const nx=(zl-zr)*0.5,ny=(zu-zd)*0.5,dot=(nx*LV[0]+ny*LV[1]+LV[2])/Math.hypot(nx,ny,1);let r=d[o],gg=d[o+1],b=d[o+2];
+  if(dot<0.42){r=r*0.88;gg=gg*0.9;b=b*0.94+6}
+  if(D[i]<=1.2&&dot>0.7){r+=18;gg+=16;b+=10}
+  const ao=Math.max(0,(y-bottom*0.75)/(bottom*0.25+1));r*=1-ao*0.18;gg*=1-ao*0.18;b*=1-ao*0.12;
+  d[o]=cl(r);d[o+1]=cl(gg);d[o+2]=cl(b)}
+ g.putImageData(id,0,0);const sil=document.createElement('canvas');sil.width=sw;sil.height=sh;const sg=sil.getContext('2d');sg.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);sg.globalCompositeOperation='source-in';sg.fillStyle='#1a2440';sg.fillRect(0,0,sw,sh);return{c,sil,bottom}}
+function sharp(src,sw,sh,scale){const k=Math.max(1,Math.ceil(scale));const c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,sw,sh,0,0,sw*k,sh*k);return c}
+function cut(im,sx,sy){const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(im,sx,sy,64,64,0,0,64,64);return c}
+// Eine Figur so zeichnen wie im Spiel (Weltmaßstab R, Figur 0.62)
+async function render(v,R,im,sx,sy){const s=0.62*R,S=Math.round(64*s),pad=Math.round(S*0.5);const c=document.createElement('canvas');c.width=S+pad;c.height=S+4;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#4f7d3c';g.fillRect(0,0,c.width,c.height);
+ const x0=2,y0=2;
+ if(v==='A'){installCel(g);CEL.on=true;CEL.active=true;for(let t=0;t<3;t++){g.save();g.fillStyle='#4f7d3c';g.fillRect(0,0,c.width,c.height);g.drawImage(im,sx,sy,64,64,x0,y0,64*s,64*s);g.restore();await wait(35)}CEL.active=false;return c}
+ const cell=cut(im,sx,sy);let body=cell,sil=null,bottom=63;
+ if(v==='B'||v==='D'){const r=softShade(im,sx,sy,64,64);body=r.c;sil=r.sil;bottom=r.bottom}
+ else{const r=softShade(im,sx,sy,64,64);sil=r.sil;bottom=r.bottom}
+ const Yb=y0+(bottom+1)*s,k=0.75,q=0.42;g.save();g.globalAlpha=0.34;g.transform(1,0,-k,-q,k*Yb,Yb*(1+q));g.drawImage(sil,0,0,64,64,x0,y0,64*s,64*s);g.restore();
+ if(v==='C'||v==='D'){const big=sharp(body,64,64,s);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(big,0,0,big.width,big.height,x0,y0,64*s,64*s);g.imageSmoothingEnabled=false}
+ else g.drawImage(body,0,0,64,64,x0,y0,64*s,64*s);
+ return c}
+let zoom=1;const all=[];
+function show(c){c.style.width=(c.width/DPR*zoom)+'px';c.style.height=(c.height/DPR*zoom)+'px';all.push(c);return c}
+const out=document.getElementById('out');
+for(const [R,title] of [[2,'Maßstab 2 · typisch fürs Handy quer'],[3,'Maßstab 3 · typisch für PC'],[1,'Maßstab 1 · Grafik „Schnell“ oder automatischer Rückfall']]){
+ const h=document.createElement('h2');h.textContent=title;out.append(h);const pan=document.createElement('div');pan.className='panel';const tb=document.createElement('table');
+ const hr=document.createElement('tr');for(const t of ['','Original','A · jetzt','B · sanftes Cel','C · scharf skaliert','D · B + C']){const th=document.createElement('th');th.textContent=t;if(t.startsWith('D'))th.className='v';hr.append(th)}tb.append(hr);
+ for(const [k,sx,sy,name] of LIST){const tr=document.createElement('tr');const tn=document.createElement('th');tn.textContent=name;tn.style.textAlign='left';tr.append(tn);
+  const oc=document.createElement('canvas');const S=Math.round(64*0.62*R);oc.width=S;oc.height=S;const og=oc.getContext('2d');og.imageSmoothingEnabled=true;og.imageSmoothingQuality='high';og.drawImage(IM[k],sx,sy,64,64,0,0,S,S);
+  const big0=document.createElement('canvas');big0.width=128;big0.height=128;const bg0=big0.getContext('2d');bg0.imageSmoothingEnabled=false;bg0.fillStyle='#4f7d3c';bg0.fillRect(0,0,128,128);bg0.drawImage(IM[k],sx,sy,64,64,0,0,128,128);
+  const td0=document.createElement('td');td0.append(show(big0));tr.append(td0);
+  for(const v of ['A','B','C','D']){const td=document.createElement('td');td.append(show(await render(v,R,IM[k],sx,sy)));tr.append(td)}
+  tb.append(tr)}
+ pan.append(tb);out.append(pan)}
+document.getElementById('lupe').onclick=e=>{zoom=zoom===1?3:1;e.target.classList.toggle('on',zoom===3);for(const c of all){c.style.width=(c.width/DPR*zoom)+'px';c.style.height=(c.height/DPR*zoom)+'px'}};
+const ch=document.getElementById('choice');const st=localStorage.bc_pocket_schaerfe||'';
+for(const [v,t] of [['A','A · so lassen'],['B','B · sanftes Cel'],['C','C · scharf skalieren'],['D','D · beides']]){const b=document.createElement('button');b.className='btn'+(st===v?' on':'');b.textContent=t;b.onclick=()=>{localStorage.bc_pocket_schaerfe=v;[...ch.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};ch.append(b)}
+</script></body></html>

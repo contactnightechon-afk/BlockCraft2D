@@ -1,0 +1,36 @@
+{
+  "group_id": "3052a3b7-4734-43d4-9506-a1b7a27ee466",
+  "states": [
+    {
+      "character": {
+        "id": "758efd97-8e5d-487e-9905-ca65ba562843",
+        "name": "Idle",
+        "prompt": "young storm runner hero, lightning element. Wild spiky silver-white hair swept back, bright yellow headband with a lightning-bolt emblem, sharp confident grin, big expressive eyes with an electric yellow glint. Short dark violet sleeveless jacket with a high collar and a yellow lightning bolt on the chest, crackling yellow trim, black fingerless gloves with metal knuckle plates, belt with small charged capsules, dark slim trousers, light running shoes with yellow soles. Twin short curved daggers held in reverse grip, blades glowing electric yellow with tiny sparks. Palette: violet, charcoal, silver, with electric yellow accents. Lean agile silhouette with spiky hair, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T10:59:44.584697+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T11:01:32.333613"
+}

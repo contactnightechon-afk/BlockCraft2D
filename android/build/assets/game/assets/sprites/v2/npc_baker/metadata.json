@@ -1,0 +1,36 @@
+{
+  "group_id": "4a39b6f5-ef32-47ba-b0b4-2f06dbfcc9fc",
+  "states": [
+    {
+      "character": {
+        "id": "232a6275-74fc-46aa-bd3c-8e27f70adf57",
+        "name": "Idle",
+        "prompt": "cute small village baker girl, chibi proportions with a large round head, slightly rectangular lower face with soft rounded cheeks, large dark oval eyes with a white highlight, soft honey-blonde bangs under a cream headscarf tied at the back, warm peach skin with rosy cheeks. Puffy-sleeved butter-yellow blouse, flour-dusted white apron with a heart-shaped pocket, warm brown skirt, little clogs, carries a wicker basket with crusty bread loaves on one arm. Soft pastel-but-rich palette, outlines in a darker shade of each colour instead of pure black, no drop shadow.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-11T11:09:23.443086+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T11:11:25.943072"
+}
