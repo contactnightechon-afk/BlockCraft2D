@@ -13,6 +13,24 @@
 
 ---
 
+## 🇬🇧 In English
+
+**BlockCraft is a 2D top-down adventure in a block world, and a long-running experiment in building a real game together with AI.**
+
+I'm building it solo. The world, the lore, the characters and every design decision are mine. AI is my co-developer: it writes code with me, drafts variants, writes tests and explains the tech. This repo shows both sides openly, the game and the process, including plans, mistakes and fixes in [`docs/`](docs/).
+
+**What's in it:** a world generated deterministically from a seed (continents, rivers, 20+ biomes, cave networks), cities with their own architecture and walkable floors, four switchable heroes with elemental skills, bosses with three learnable phases, four dimensions, 71 creature types, a three-act story, and *Zwiel*, an extremely rare third time of day. It's about 20,000 lines of plain JavaScript and Canvas 2D across 63 modules, with no engine, no framework and no build step. It runs in the browser and as an Android app.
+
+**Why it matters to me:** I want to see for myself what AI can really do on a large, real project.
+- **Where AI fails:** bugs that look correct, code that works in one generated world but soft-locks in another, and too much content that all feels the same.
+- **How we catch it:** an automated story test bench plays the whole story through 20 worlds. It found 12 bugs, and every tested world now completes 120 of 120 quests.
+- **What only a human can do:** taste, direction, story, and knowing when something feels right.
+- **How the collaboration gets better:** every rule we write down in `docs/` carries over to the next session, so mistakes don't happen twice.
+
+Every screenshot below is a real in-game capture, not an AI mock-up. The full write-up continues in German.
+
+---
+
 ## Was für ein Projekt ist das?
 
 BlockCraft ist zwei Dinge auf einmal.
