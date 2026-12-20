@@ -384,7 +384,7 @@ export function vegetate(c, ctx) {
     if (r < 0.3) { // Einzelbaum: alt und breit, wenn die Gegend einen Riesen kennt
       const gl = giantsOf(o.bi), k = gl.length && hash(gx, gy, s + 703) < 0.5 ? gl[0][0] : species(cx, cy); if (!k || inScene(cx, cy)) continue;
       if (put(cx, cy, k)) { const B = BIO[o.bi]; for (const [dx, dy] of [[-1, 1], [1, 1], [0, 2], [-2, 0], [2, 0]]) if (hash(cx + dx, cy + dy, s + 704) < 0.6) put(cx + dx, cy + dy, (B?.foot || B?.under || ['fernF'])[(hash(cx + dx, cy + dy, s + 705) * 3 | 0) % (B?.foot || B?.under || ['fernF']).length]); }
-    } else if (r < 0.62 && DECO[hk]) { // Feldhecke: 6–12 Felder, leicht geschwungen, mit Lücken; an einem Ende manchmal ein Baum
+    } else if (r < 0.62 && D[hk]) { // Feldhecke: 6–12 Felder, leicht geschwungen, mit Lücken; an einem Ende manchmal ein Baum
       const hor = hash(gx, gy, s + 706) < 0.6, len = 6 + ((hash(gx, gy, s + 707) * 7) | 0), ph = hash(gx, gy, s + 708) * 6.28;
       for (let j = 0; j < len; j++) { const x = hor ? cx + j : cx + Math.round(Math.sin(j * 0.45 + ph) * 0.8), y = hor ? cy + Math.round(Math.sin(j * 0.45 + ph) * 0.8) : cy + j;
         if (!inF(x, y) || BAD[fi(x, y)] || trailOn(x, y, o.bi) || inScene(x, y) || hash(x, y, s + 709) < 0.13) continue; put(x, y, hk); }
